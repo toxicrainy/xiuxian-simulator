@@ -578,6 +578,49 @@ body.shake{animation:bodyshake .45s steps(6)}
   .act{min-height:48px}
   .dur-row button{min-height:36px}
 }
+
+/* ===== RPG 场景：等距像素 + 宣纸牌匾 + 虚拟摇杆 ===== */
+.scene.worldmap{background:#22382a;aspect-ratio:16/10}
+#mapTerrain,#mapNodes,#mapHero{display:none!important}
+#rpgCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated;cursor:pointer}
+.rpg-plaque{position:absolute;left:10px;top:10px;z-index:6;background:var(--paper);color:#17191d;border:2px solid #17191d;padding:5px 10px 6px;max-width:52%;pointer-events:none}
+.rpg-plaque b{display:block;font-size:18px;line-height:1.25;font-weight:400;letter-spacing:.06em}
+.rpg-plaque span{display:block;font-size:11.5px;color:#5d5648;line-height:1.45}
+.rpg-plaque::after{content:"";position:absolute;right:-2px;top:-2px;width:9px;height:9px;background:var(--red)}
+.rpg-quest{position:absolute;right:10px;top:10px;z-index:6;background:rgba(23,25,29,.9);color:var(--paper);border:2px solid var(--gold);padding:6px 10px;font-size:12.5px;line-height:1.55;max-width:42%;pointer-events:none}
+.rpg-prompt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;background:var(--paper);color:#17191d;border:2px solid #17191d;padding:8px 16px;font-size:15px;min-height:44px;display:none;white-space:nowrap;max-width:92%}
+.rpg-prompt.show{display:block}
+.rpg-prompt:active{background:var(--gold2)}
+.rpg-joy{position:absolute;left:14px;bottom:14px;z-index:7;width:104px;height:104px;border:2px solid rgba(233,225,205,.75);background:rgba(23,25,29,.42);touch-action:none;-webkit-user-select:none;user-select:none}
+.rpg-joy::before,.rpg-joy::after{content:"";position:absolute;background:rgba(233,225,205,.35)}
+.rpg-joy::before{left:50%;top:8px;bottom:8px;width:2px}
+.rpg-joy::after{top:50%;left:8px;right:8px;height:2px}
+.rpg-knob{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);background:var(--paper);border:2px solid #17191d;pointer-events:none}
+.rpg-knob::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);background:var(--red)}
+.rpg-interact{position:absolute;right:14px;bottom:14px;z-index:7;width:68px;height:68px;border:2px solid #17191d;background:rgba(233,225,205,.92);color:#17191d;font-size:17px;line-height:1.2}
+.rpg-interact small{display:block;font-size:10.5px;color:#5d5648}
+.rpg-interact.ready{background:var(--red);color:#fff}
+.rpg-interact.ready small{color:#f3d9d2}
+.rpg-interact:active{transform:translateY(1px)}
+@media(min-width:821px){.rpg-joy{width:92px;height:92px;opacity:.85}}
+@media(max-width:820px){
+  .scene.worldmap{aspect-ratio:auto;height:clamp(330px,45dvh,440px)}
+  .rpg-plaque{max-width:50%;padding:4px 8px 5px}
+  .rpg-plaque b{font-size:16px}
+  .rpg-plaque span{font-size:10.5px}
+  .rpg-quest{max-width:44%;font-size:11.5px;padding:5px 8px}
+  .rpg-joy{width:108px;height:108px;left:10px;bottom:10px}
+  .rpg-interact{right:10px;bottom:10px;width:70px;height:70px}
+  .rpg-prompt{bottom:128px;font-size:14.5px;padding:7px 13px}
+}
+/* 战斗：战棋格 + 巨型法相 */
+.battle-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:0;
+  background-image:linear-gradient(rgba(233,225,205,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(233,225,205,.14) 1px,transparent 1px);
+  background-size:34px 17px}
+.fighter{position:relative}
+.fighter .faxiang{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);height:210px;opacity:.34;pointer-events:none;z-index:0}
+.fighter .faxiang svg{height:210px;filter:drop-shadow(0 0 6px rgba(201,162,39,.8))}
+.fighter .f-sprite{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -589,7 +632,7 @@ body.shake{animation:bodyshake .45s steps(6)}
     <div class="boot-hint" id="bootHint"><b>加载中…</b>若按钮点不动，你多半在文件预览里打开了本页。点右上角分享，选<b>用 Safari 打开</b>。</div>
     <noscript><div class="boot-hint"><b>脚本被禁用，游戏跑不起来。</b>请用 Safari 或 Chrome 打开本页。</div></noscript>
     <h1 class="title">修仙模拟器</h1>
-    <p class="hint">从凡人修到化神。命格、灵根、隐藏判定都能重抽，定下后锁定；行动按月推进，寿元有限。</p>
+    <p class="hint">像素 RPG：创角后在村镇、宗门、野外场景里走动，与人对话、遇怪战斗、接任务推进。命格、灵根、隐藏判定都能重抽，定下后锁定；赶路与修炼按月推进，寿元有限。</p>
     <div class="steps" id="stepPills"></div>
 
     <!-- 步骤一 -->
@@ -687,9 +730,12 @@ body.shake{animation:bodyshake .45s steps(6)}
   <div class="game-grid">
     <div>
       <div class="scene worldmap" id="scene">
-        <div id="mapTerrain"></div>
-        <div id="mapNodes"></div>
-        <div id="mapHero" class="no-anim"></div>
+        <canvas id="rpgCanvas" aria-label="像素RPG场景：摇杆、方向键或点地移动，靠近人物和建筑互动"></canvas>
+        <div class="rpg-plaque" id="rpgPlaque"></div>
+        <div class="rpg-quest" id="rpgQuest"></div>
+        <button type="button" class="rpg-prompt" id="rpgPrompt"></button>
+        <div class="rpg-joy" id="rpgJoy" aria-label="虚拟摇杆"><div class="rpg-knob" id="rpgKnob"></div></div>
+        <button type="button" class="rpg-interact" id="rpgInteractBtn">互动<small>对话/进入</small></button>
       </div>
       <div class="loc-panel" id="locPanel"></div>
       <div class="log-box" id="logBox">
@@ -1655,6 +1701,8 @@ function ensureDefaults(g){
   if(!g.world)g.world=WORLD_MODS[g.seed%WORLD_MODS.length].id;
   g.procCount=g.procCount||0;g.loopStreak=g.loopStreak||0;g.lastActKind=g.lastActKind||null;
   g.talkAt=g.talkAt||{};g.npcAiAt=(g.npcAiAt===undefined?-99:g.npcAiAt);g.rumorBoost=g.rumorBoost||0;
+  if(!g.rpgVer){g.rpgVer=1;g._rpgMigrated=1} /* 旧存档转入 RPG 场景模式 */
+  g.rpgPos=g.rpgPos||null;
   return g;
 }
 
@@ -2469,7 +2517,8 @@ function resolveChoice(idx){
     var tMod=tacticChosen?tacticMod(tactic):0;
     if(tacticChosen){
       var tName=(TACTICS.filter(function(x){return x.id===tactic})[0]||{}).name||tactic;
-      if(tactic==="burn"){G.hp=clamp(G.hp-25,1,100);logAdd("临阵谋略【燃血搏命】：你燃烧精血，气血-25，战意冲霄！","tiandao")}
+      if(tactic==="faxiang"){G.hp=clamp(G.hp-10,1,100);logAdd("临阵谋略【法相镇压】：你身后法相骤然显形，巨掌如山压下！气血-10。","tiandao")}
+      else if(tactic==="burn"){G.hp=clamp(G.hp-25,1,100);logAdd("临阵谋略【燃血搏命】：你燃烧精血，气血-25，战意冲霄！","tiandao")}
       else if(tactic==="array"){advanceMonths(0.5);logAdd("临阵谋略【布阵周旋】：你耗时半月布下阵法，引敌入阵。","tiandao")}
       else if(tactic==="talisman"){
         if(talisman){/* 下方统一消耗 */}
@@ -3327,6 +3376,7 @@ function openAudit(){
 }
 function openHelp(){
   openModal("<h2>说明</h2>"+
+   kv("RPG操作","摇杆 / WASD / 方向键 / 点地移动；靠近人物、建筑、路牌按 E 或点「互动」；M 开大地图。野外怪物会追你，碰到进战斗")+
    kv("目标","修为满100点突破，凡人→炼气13层→筑基→结丹→元婴→化神")+
    kv("寿元","凡人80 / 炼气120 / 筑基250 / 结丹500 / 元婴1000 / 化神2000")+
    kv("耗时","移动1~2月 · 探索1月 · 炼丹1月 · 突破2月 · 拍卖1月 · 闭关按所选月数")+
@@ -3710,6 +3760,7 @@ function combatBaseRate(cb){
   return clamp(50+Math.log(my/enemyPower)*38,6,94);
 }
 function tacticMod(id){
+  if(id==="faxiang")return 16;
   if(id==="array")return G.spec==="array"?20:12;
   if(id==="treasure")return (itemCount(G,"符宝")>0||itemCount(G,"青冥断剑")>0||itemCount(G,"精铁剑")>0||itemCount(G,"护身玉佩")>0)?18:6;
   var t=TACTICS.filter(function(x){return x.id===id})[0];
@@ -3779,8 +3830,9 @@ function enemySpriteSVG(name){
 function battleStageHTML(cb){
   var base=combatBaseRate(cb);
   var threat=base>=68?"有把握":base>=45?"势均力敌":"凶险异常";
+  var fax=REALMS[G.realm].tier>=1?'<div class="faxiang" aria-hidden="true">'+heroSpriteSVG(true)+'</div>':"";
   return '<div class="battle-stage" id="battleStage"><div class="battle-row">'+
-   '<div class="fighter me"><div class="f-sprite">'+heroSpriteSVG(true)+'</div><span class="f-name">'+esc(G.name)+'</span><div class="f-sub">'+REALMS[G.realm].name+" · 气血"+Math.round(G.hp)+'</div><div class="bar hp"><i style="width:'+clamp(G.hp,0,100)+'%"></i></div></div>'+
+   '<div class="fighter me">'+fax+'<div class="f-sprite">'+heroSpriteSVG(true)+'</div><span class="f-name">'+esc(G.name)+'</span><div class="f-sub">'+REALMS[G.realm].name+" · 气血"+Math.round(G.hp)+'</div><div class="bar hp"><i style="width:'+clamp(G.hp,0,100)+'%"></i></div></div>'+
    '<div class="vs-badge">战</div>'+
    '<div class="fighter enemy"><div class="f-sprite">'+enemySpriteSVG(cb.name)+'</div><span class="f-name">'+esc(cb.name)+'</span><div class="f-sub">'+threat+" · 基础胜算约"+Math.round(base)+'%</div><div class="bar"><i style="width:'+clamp(100-base,6,96)+'%"></i></div></div>'+
    "</div></div>";
@@ -3791,7 +3843,7 @@ function showTactics(ev,ch,idx){
    "<p>强敌当前，选一门打法再出手。天道明示胜算，骰落无悔。</p>"+
    battleStageHTML(ch.cb)+
    '<div class="skill-grid">'+
-   TACTICS.map(function(t){
+   TACTICS.concat(REALMS[G.realm].tier>=2?[{id:"faxiang",name:"法相镇压",desc:"唤出巨型法相一掌镇下，胜算+16%，气血-10。筑基以上可用。"}]:[]).map(function(t){
      var rate=clamp(base+tacticMod(t.id)+(itemCount(G,"符宝")>0&&t.id!=="treasure"?10:itemCount(G,"低阶符箓")>0&&t.id!=="talisman"?7:0),6,96);
      return '<button class="skill-btn" data-tactic="'+t.id+'">'+t.name+'<span class="rate">胜算约'+Math.round(rate)+"%</span><small>"+esc(t.desc)+"</small></button>";
    }).join("")+"</div></div>";
@@ -4021,51 +4073,789 @@ function npcsAtNode(n){
   }
   return out;
 }
+
+/* ================= RPG 场景引擎（借鉴 RPG-JS 的系统划分，原生 Canvas 实现，单文件） =================
+   地图=等距像素场景 / 事件=奇遇抉择 / 对话=NPC / 物品=储物袋 / 技能=临阵谋略+法相 /
+   战斗=遇怪触发 / 存档=旧存档兼容转入 / GUI=宣纸牌匾+任务追踪 / 手机控制=虚拟摇杆+点地移动 */
+var RPG_W=26,RPG_H=18;
+var RPG={nodeId:null,px:13,py:11,dir:1,walk:0,moving:false,keys:{},joyX:0,joyY:0,joyOn:false,
+ target:null,autoNear:null,npcs:[],monsters:[],props:[],exits:[],spots:[],near:null,
+ last:0,raf:0,cool:0,sceneKey:"",camX:null,camY:null,respawnAt:0,saveAt:0,movedOnce:false};
+var RPG_ROADS=[["luanshi","huangfeng"],["huangfeng","dongfu"],["dongfu","yewai"],["yewai","chaohui"],["yewai","mijing"],["chaohui","mijing"],["qingniu","linyuan"],["linyuan","dongfu"],["linyuan","ducheng"],["ducheng","dashan"],["dashan","yewai"],["dashan","yucun"],["ducheng","yucun"],["luanshi","qingniu"],["linyuan","yewai"]];
+function rpgNeighbors(id){
+  var out=[];
+  RPG_ROADS.forEach(function(r){if(r[0]===id)out.push(r[1]);else if(r[1]===id)out.push(r[0])});
+  return out;
+}
+function rpgRng(seed){return seededRng(hashStr(seed))}
+function rpgBlocked(x,y){
+  if(x<0.7||y<0.7||x>RPG_W-0.7||y>RPG_H-0.7)return true;
+  for(var i=0;i<RPG.props.length;i++){var p=RPG.props[i];
+    if(p.solid&&x>p.x-0.25&&x<p.x+p.w+0.25&&y>p.y-0.25&&y<p.y+p.d+0.25)return true;}
+  return false;
+}
+function rpgTryMove(ent,dx,dy){
+  if(!rpgBlocked(ent.x+dx,ent.y))ent.x+=dx;
+  if(!rpgBlocked(ent.x,ent.y+dy))ent.y+=dy;
+}
+function rpgProp(type,x,y,w,d,label,act,extra){
+  var p={type:type,x:x,y:y,w:w||1,d:d||1,label:label||"",act:act||null,solid:true};
+  if(extra)for(var k in extra)p[k]=extra[k];
+  RPG.props.push(p);return p;
+}
+function rpgSpot(x,y,label,act,prompt){
+  RPG.spots.push({kind:"spot",x:x,y:y,label:label,act:act,prompt:prompt||("使用【"+label+"】")});
+}
+function rpgBuildScene(node){
+  var rng=rpgRng("scene|"+node.id+"|"+((G&&G.seed)||0));
+  RPG.props=[];RPG.exits=[];RPG.spots=[];RPG.npcs=[];RPG.monsters=[];RPG.near=null;RPG.target=null;
+  var cat=node.cat,id=node.id;
+  function tree(x,y){rpgProp("tree",x,y,0.9,0.9)}
+  function rock(x,y){rpgProp("rock",x,y,1,0.9)}
+  function scatter(n,fn){
+    var tries=0,placed=0;
+    while(placed<n&&tries++<300){
+      var x=1+Math.floor(rng()*(RPG_W-2)),y=1+Math.floor(rng()*(RPG_H-2));
+      if((Math.abs(x-13)<1.8&&Math.abs(y-9)<1.8)||Math.abs(y-9)<0.8)continue;
+      if(RPG.props.some(function(p){return Math.abs(p.x-x)<1.6&&Math.abs(p.y-y)<1.6}))continue;
+      fn(x+rng()*0.4,y+rng()*0.4);placed++;
+    }
+  }
+  if(cat==="village"||cat==="market"){
+    rpgProp("house",3,2,4,3,id==="yucun"?"渔家小院":id==="ducheng"?"王府别院":"民居");
+    rpgProp("house",18,2,4,3,id==="ducheng"?"国师府外院":"客栈");
+    rpgProp("house",3,12,4,3,id==="yucun"?"渔网棚":"药铺");
+    rpgProp("house",19,12,3.4,3,"民居");
+    rpgProp("well",15.6,6.4,1.1,1.1,"水井");
+    scatter(7,tree);
+    if(cat==="market"){
+      rpgProp("stall",8.6,5.2,2.4,1.4,"丹药摊","market");
+      rpgProp("stall",15,11.6,2.4,1.4,"功法摊","market");
+      rpgSpot(9.8,7.4,"坊市买卖","market","与坊市掌柜买卖");
+      rpgSpot(16.2,13.8,"拍卖会","auction","参加拍卖会（1月）");
+    }else{
+      rpgProp("stall",9,5.4,2.2,1.3,"货郎摊","market");
+      rpgSpot(10.1,7.5,"货郎摊","market","在摊上买卖");
+    }
+    rpgProp("board",11.2,6.2,1,0.7,"任务榜","tasks");
+    rpgSpot(11.7,7.6,"任务榜","tasks","查看任务榜，接委托赚灵石");
+    rpgSpot(13,9,"在"+node.name.split(" · ")[0]+"逛逛","explore","在附近游历探索（1月）");
+  }else if(cat==="sect"){
+    rpgProp("hall",9.5,1.6,7,3.6,"传功殿","social");
+    rpgProp("house",2.6,3,3.6,2.8,"弟子居");
+    rpgProp("house",19.6,3,3.6,2.8,"藏经阁");
+    rpgProp("house",3,12.4,3.6,2.8,"丹房","alchemy");
+    rpgProp("gate",11.4,15,3.2,1,"山门");
+    scatter(8,tree);
+    rpgSpot(13,6.2,"宗门执事","social","拜见执事：晋升 / 拜师 / 兑换");
+    rpgSpot(4.8,16,"丹房","alchemy","开炉炼丹（1月）");
+    rpgProp("board",16.8,8.6,1,0.7,"任务榜","tasks");
+    rpgSpot(17.3,10,"任务榜","tasks","查看宗门任务榜");
+    rpgSpot(13,10.5,"演武场","explore","在山门附近游历（1月）");
+  }else if(cat==="cave"){
+    for(var bx=1;bx<RPG_W-1;bx+=2.1){rpgProp("rock",bx,0.8,1.8,1.4);rpgProp("rock",bx,RPG_H-2.2,1.8,1.4)}
+    rpgProp("cavemouth",10.6,1.8,4.8,2.6,"洞府","cave");
+    rpgProp("herb",3,5,3.4,2.4,"药园");
+    rpgProp("herb",19,11,3.4,2.4,"灵田");
+    rpgProp("furnace",19.4,4.6,1.5,1.5,"丹炉","alchemy");
+    rpgProp("mat",12.2,9.2,1.6,1.6,"蒲团","cultivate");
+    scatter(5,tree);
+    rpgSpot(13,5.6,"洞府","cave","打理洞府：升级 / 灵宠");
+    rpgSpot(13,11.6,"蒲团","cultivate","打坐闭关修炼（按所选月数）");
+    rpgSpot(20.1,7,"丹炉","alchemy","开炉炼丹（1月）");
+    rpgSpot(7,13.5,"突破瓶颈","break","在此冲击境界瓶颈（2月）");
+    rpgProp("board",6.4,12,1,0.7,"阵眼","break");
+  }else{
+    /* 野外 / 巢穴 / 秘境 / 乱葬岗 / 大山 */
+    scatter(id==="dashan"?16:13,tree);
+    scatter(6,rock);
+    if(id==="luanshi"){for(var gi=0;gi<7;gi++)rpgProp("grave",2.5+rng()*20,2+rng()*13,0.9,0.8)}
+    if(id==="chaohui"){
+      rpgProp("cavemouth",10.6,1.6,4.8,2.6,"妖兽巢穴","nest");
+      rpgProp("bones",6,12,1.6,1);rpgProp("bones",18,6,1.6,1);
+      rpgSpot(13,5.4,"妖兽巢穴","nest","闯妖兽巢穴（三波连战）");
+    }
+    if(id==="mijing"){
+      rpgProp("portal",11.4,2,3.2,2,"秘境入口","secret");
+      rpgSpot(13,5.2,"秘境入口","secret","进入秘境（三关连闯）");
+    }
+    if(id==="dashan")rpgProp("bones",18,12,1.6,1);
+    rpgProp("stele",16.6,12.6,0.9,0.8,"古碑");
+    rpgSpot(17,14,"古碑","explore","探查此地（1月，奇遇与凶险）");
+    rpgSpot(8,8,"林间小径","explore","深入探索（1月）");
+  }
+  /* 出口：按大地图相对方位放到场景边缘，立路牌 */
+  var here=node;
+  var used={};
+  rpgNeighbors(id).forEach(function(nid){
+    var n=nodeById(nid),dx=n.x-here.x,dy=n.y-here.y,ex,ey,side;
+    if(Math.abs(dx)>=Math.abs(dy)){side=dx>0?"E":"W";ex=dx>0?RPG_W-1.4:1.4;ey=clamp(9+dy*0.22,3,RPG_H-3)}
+    else{side=dy>0?"S":"N";ey=dy>0?RPG_H-1.4:1.4;ex=clamp(13+dx*0.3,4,RPG_W-4)}
+    var key=side+Math.round(side==="E"||side==="W"?ey:ex);
+    while(used[key]){if(side==="E"||side==="W")ey+=2.2;else ex+=2.6;key=side+Math.round(side==="E"||side==="W"?ey:ex)}
+    used[key]=1;
+    RPG.exits.push({kind:"exit",x:ex,y:ey,to:nid,side:side,label:n.name,
+      prompt:"前往【"+n.name+"】（路程"+n.months+"月）"+(n.minTier!==undefined&&REALMS[G.realm].tier<n.minTier?" · 需炼气境界":"")});
+  });
+  /* NPC：关系人物 + 路过修士，在场景里走动 */
+  var npcList=npcsAtNode(node).slice(0,5);
+  npcList.forEach(function(x,i){
+    var a=rng()*Math.PI*2;
+    RPG.npcs.push({kind:"npc",name:x.name,role:x.role,idx:x.idx,nkind:x.kind,foe:!!x.foe,
+      x:clamp(13+Math.cos(a)*(3+i),2,RPG_W-2),y:clamp(9+Math.sin(a)*(2.4+i*0.6),2,RPG_H-2),
+      tx:0,ty:0,wait:rng()*3,dir:1,walk:rng()*6,robe:["#b3402e","#2a6b4a","#3355aa","#7a4a9e","#b8862e","#3a7a8c"][hashStr(x.name)%6],
+      prompt:(x.foe?"对峙【":"与【")+x.name+"】"+(x.foe?"了结恩怨":"对话")});
+  });
+  /* 功能 NPC 站桩 */
+  var funcs=[];
+  if(cat==="market")funcs.push(["坊市掌柜","market",9.8,6.2]);
+  if(cat==="sect")funcs.push(["宗门执事","social",13,7.4]);
+  if(cat==="village")funcs.push(["村长","tasks",11.7,8.8]);
+  funcs.forEach(function(f){
+    RPG.npcs.push({kind:"func",name:f[0],act:f[1],x:f[2],y:f[3],tx:f[2],ty:f[3],wait:99,dir:-1,walk:0,
+      robe:"#6b4a2c",prompt:"与【"+f[0]+"】交谈"});
+  });
+  /* 怪物：野外场景游荡，碰到进战斗 */
+  var monTable={yewai:[["妖狼",6],["野猪精",9],["毒蟒",13]],
+    dashan:[["铁背妖熊",34],["山魈",30],["兽王亲卫",46]],
+    luanshi:[["游魂",12],["尸傀",18],["守墓魔修",26]],
+    chaohui:[["巢穴妖狼",16],["铁背妖熊",24]],
+    mijing:[["守阵傀儡",22],["迷雾妖兽",19]]};
+  var mons=monTable[id]||(cat==="wild"?[["妖狼",7],["野猪精",10]]:[]);
+  mons.forEach(function(m,i){
+    var mx=4+rng()*(RPG_W-8),my=3+rng()*(RPG_H-6);
+    if(Math.hypot(mx-RPG.px,my-RPG.py)<5){mx=RPG_W-mx;my=RPG_H-my}
+    RPG.monsters.push({kind:"monster",name:m[0],power:m[1],x:mx,y:my,tx:mx,ty:my,wait:rng()*2,dir:1,walk:rng()*6});
+  });
+  RPG.nodeId=id;
+}
+function rpgSpawnFor(nodeId,fromSide){
+  if(G&&G.rpgPos&&G.rpgPos.node===nodeId){RPG.px=G.rpgPos.x;RPG.py=G.rpgPos.y;return}
+  if(fromSide==="E"){RPG.px=RPG_W-2.6;RPG.py=9}
+  else if(fromSide==="W"){RPG.px=2.6;RPG.py=9}
+  else if(fromSide==="S"){RPG.px=13;RPG.py=RPG_H-2.6}
+  else if(fromSide==="N"){RPG.px=13;RPG.py=2.8}
+  else{RPG.px=13;RPG.py=10.2}
+  if(rpgBlocked(RPG.px,RPG.py)){RPG.px=13;RPG.py=10}
+}
+function rpgSavePos(){
+  if(!G)return;
+  G.rpgPos={node:RPG.nodeId,x:Math.round(RPG.px*10)/10,y:Math.round(RPG.py*10)/10};
+  save();
+}
 function renderWorldMap(){
   if(!G)return;
-  var sk=seasonKey(G.month);
-  if(_terrainSeason!==sk){$("mapTerrain").innerHTML=worldMapSVG();_terrainSeason=sk}
-  var here=currentNode(),tier=REALMS[G.realm].tier;
-  $("mapNodes").innerHTML=MAP_NODES.map(function(n,i){
-    var locked=n.minTier!==undefined&&tier<n.minTier;
-    var npcs=npcsAtNode(n);
-    var dots=npcs.slice(0,3).map(function(x){return '<i class="'+(x.foe?"foe":"")+'"></i>'}).join("");
-    return '<button type="button" class="map-pt'+(n.id===here.id?" here":"")+(locked?" locked":"")+'" data-mapnode="'+i+'" style="left:'+n.x+"%;top:"+n.y+'%" aria-label="'+esc(n.name)+"，"+esc(n.tag)+(locked?"，境界不足":"，路程"+n.months+"月")+'">'+
-      (dots?'<span class="npc-dots">'+dots+"</span>":"")+
-      '<span class="pt-icon">'+nodeIconSVG(n)+'</span><span class="pt-label">'+esc(n.name.split(" · ")[0].replace("山门","").replace("入口",""))+"<small>"+(n.id===here.id?"在此":locked?"境界不足":n.months+"月")+"</small></span></button>";
-  }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-mapnode]"),function(b){
-    b.onclick=function(){onMapNodeClick(MAP_NODES[+b.getAttribute("data-mapnode")])};
-  });
-  var hero=$("mapHero");
-  if(!mapWalking){hero.style.left=here.x+"%";hero.style.top=here.y+"%"}
-  hero.innerHTML=heroSpriteSVG();
-  requestAnimationFrame(function(){hero.classList.remove("no-anim")});
+  ensureDefaults(G);
+  var node=currentNode();
+  var sig=node.id+"|"+seasonKey(G.month)+"|"+npcsAtNode(node).map(function(x){return x.name}).join(",");
+  if(sig!==RPG.sceneKey){
+    var sameNode=RPG.nodeId===node.id;
+    var keepX=RPG.px,keepY=RPG.py;
+    rpgBuildScene(node);
+    if(sameNode){RPG.px=keepX;RPG.py=keepY}
+    else rpgSpawnFor(node.id,RPG.enterSide);
+    RPG.enterSide=null;RPG.camX=null;RPG.sceneKey=sig;
+  }
+  var pl=$("rpgPlaque");
+  if(pl)pl.innerHTML="<b>"+esc(node.name)+"</b><span>"+esc(node.tag)+" · 摇杆/WASD/点地移动，靠近人或建筑互动</span>";
+  var q=$("rpgQuest");
+  if(q){
+    var cg=currentGoal(G),parts=[];
+    if(G.task)parts.push("任务【"+G.task.name+"】奖励"+G.task.reward+"灵石");
+    if(cg)parts.push("目标 "+(G.goalIdx+1)+"/"+GOALS.length+"【"+cg.name+"】");
+    q.innerHTML=parts.length?esc(parts.join(" · ")):"目标已全部完成，自由修行";
+    q.style.display=parts.length?"":"none";
+  }
+  rpgStartLoop();
 }
 function onMapNodeClick(n){
-  if(mapWalking)return;
   if(!G||!G.alive){toast("角色已陨落，请轮回重开");return}
   if(pendingChoice){toast("先做出眼前的抉择");return}
   var here=currentNode();
-  if(n.id===here.id){
-    toast("已在【"+n.name+"】");
-    var lp=$("locPanel");if(lp&&window.innerWidth>820)lp.scrollIntoView({behavior:"smooth",block:"nearest"});
+  if(n.id===here.id){closeModal();toast("已在【"+n.name+"】");return}
+  if(n.minTier!==undefined&&REALMS[G.realm].tier<n.minTier){toast("【"+n.name+"】需炼气境界");return}
+  closeModal();RPG.enterSide=null;
+  if(G.rpgPos)G.rpgPos=null;
+  travelTo(n);
+}
+function openMap(){
+  if(!G)return;
+  var here=currentNode(),tier=REALMS[G.realm].tier;
+  var html="<h2>大地图 · 天南</h2><p class='hint'>在场景里走到路牌处也能前往邻近地点。赶路按月推进寿元，路上可能遇奇遇。</p>"+
+   MAP_NODES.map(function(n,i){
+     var locked=n.minTier!==undefined&&tier<n.minTier;
+     return '<div class="shop-item"><div class="si-main"><b>'+esc(n.name)+'</b><p>'+esc(n.desc)+'</p></div>'+
+      '<span class="price">'+(n.id===here.id?"在此":locked?"需炼气":"路程"+n.months+"月")+'</span>'+
+      '<button class="btn small" data-goto="'+i+'"'+(n.id===here.id||locked?" disabled":"")+'>前往</button></div>';
+   }).join("")+closeRow();
+  openModal(html);bindModalButtons();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"),function(b){
+    b.onclick=function(){onMapNodeClick(MAP_NODES[+b.getAttribute("data-goto")])};
+  });
+}
+/* ---- 互动 ---- */
+function rpgAct(act){
+  if(act==="market")openMarket();
+  else if(act==="auction")openAuction();
+  else if(act==="tasks")openTasks();
+  else if(act==="social")openSocial();
+  else if(act==="cave")openCave();
+  else if(act==="alchemy")openAlchemy();
+  else if(act==="cultivate")doCultivate(cultivateMonths);
+  else if(act==="break")openBreakthrough();
+  else if(act==="secret")openSecret();
+  else if(act==="nest")startNest(false);
+  else if(act==="explore")exploreHere();
+  else if(act==="panel")openPanel();
+  else if(act==="bag")openBag();
+}
+function rpgTalkNpc(npc){
+  if(pendingChoice){toast("先做出眼前的抉择");return}
+  if(!G.alive){toast("角色已陨落");return}
+  if(npc.kind==="func"){sfx("talk");rpgAct(npc.act);return}
+  if(npc.foe){sfx("battle");triggerEnemyAmbush(npc.name);return}
+  sfx("talk");
+  if(npc.nkind==="rel"){openDialogue(npc.idx);return}
+  var pool=NPC_POOL.filter(function(x){return x[0]===npc.name})[0];
+  if(!pool)return;
+  addRelation(npc.name,pool[1]+" · "+pool[2],10);
+  auditAdd("在【"+currentNode().name+"】结识NPC【"+npc.name+"】");
+  logAdd("你在【"+esc(currentNode().name)+"】结识了<b>"+esc(npc.name)+"</b>（"+esc(pool[1])+"，"+esc(pool[2])+"），相谈甚欢，好感+10。","good");
+  save();renderGame();
+  openDialogue(G.relations.length-1);
+}
+function rpgInteract(){
+  var t=RPG.near;
+  if(!t||!G||!G.alive)return;
+  if(pendingChoice){toast("先做出眼前的抉择");return}
+  RPG.target=null;RPG.autoNear=null;
+  if(t.kind==="exit"){
+    var n=nodeById(t.to);
+    if(n.minTier!==undefined&&REALMS[G.realm].tier<n.minTier){toast("【"+n.name+"】需炼气境界才能前往");return}
+    RPG.enterSide=t.side==="E"?"W":t.side==="W"?"E":t.side==="S"?"N":"S";
+    if(G.rpgPos)G.rpgPos=null;
+    sfx("click");toast("赶往【"+n.name+"】，路程"+n.months+"月");
+    travelTo(n);
     return;
   }
-  var tier=REALMS[G.realm].tier;
-  if(n.minTier!==undefined&&tier<n.minTier){toast("【"+n.name+"】需炼气境界");return}
-  mapWalking=true;
-  var hero=$("mapHero");
-  hero.classList.add("walking");
-  hero.style.left=n.x+"%";hero.style.top=n.y+"%";
-  sfx("click");
-  toast("赶往【"+n.name+"】，"+n.months+"月");
-  var dist=Math.hypot(n.x-here.x,n.y-here.y);
-  setTimeout(function(){
-    mapWalking=false;hero.classList.remove("walking");
-    travelTo(n);
-  },clamp(420+dist*9,500,1100));
+  if(t.kind==="npc"||t.kind==="func"){rpgTalkNpc(t);return}
+  if(t.kind==="spot"){sfx("click");rpgAct(t.act);return}
 }
+function rpgMonsterBattle(m){
+  RPG.cool=7;
+  RPG.monsters=RPG.monsters.filter(function(x){return x!==m});
+  RPG.respawnAt=performance.now()+9000;
+  sfx("battle");
+  logAdd("<b>野外遇怪："+esc(m.name)+"拦住去路！</b>","bad");
+  showEvent({title:"遇怪 · "+m.name,
+    text:m.name+"从林影里扑出，獠牙带腥风。退一步海阔天空，迎上去就是一场恶战。",
+    choices:[
+      {t:"迎战"+m.name,hint:"战斗判定 · 胜得灵石",cb:{name:m.name,power:m.power,lootS:40+Math.round(m.power*1.6),lootI:m.power>=22?"妖丹":null},
+       ok:"你斩退"+m.name+"，在它巢穴边搜到一袋灵石。",fail:m.name+"太凶，你负伤退走，灵石也被叼走一袋。"},
+      {t:"绕路避开",hint:"气运判定",ch:72,ck:"luck",ok:"你屏息绕开，"+m.name+"没察觉，继续打盹。",fx:{c:3},fail:"踩断枯枝！"+m.name+"追上来挠了你一爪才罢休。",ffx:{h:-16}}
+    ]},false);
+}
+/* ---- 主循环 ---- */
+function rpgBusy(){
+  return !G||!G.alive||!!pendingChoice||$("modalMask").classList.contains("open")||$("game").classList.contains("hidden");
+}
+function rpgStartLoop(){
+  if(RPG.raf)return;
+  RPG.last=performance.now();
+  var step=function(now){
+    RPG.raf=requestAnimationFrame(step);
+    var dt=Math.min(0.05,(now-RPG.last)/1000);RPG.last=now;
+    if($("game").classList.contains("hidden")||!G)return;
+    rpgUpdate(dt,now);
+    rpgDraw(now);
+  };
+  RPG.raf=requestAnimationFrame(step);
+}
+function rpgUpdate(dt,now){
+  if(RPG.cool>0)RPG.cool-=dt;
+  var busy=rpgBusy();
+  /* 玩家移动：键盘 / 摇杆 / 点地，屏幕方向转等距世界方向 */
+  var sx=0,sy=0;
+  if(!busy){
+    if(RPG.keys.left)sx-=1;if(RPG.keys.right)sx+=1;
+    if(RPG.keys.up)sy-=1;if(RPG.keys.down)sy+=1;
+    if(RPG.joyOn&&(Math.abs(RPG.joyX)>0.18||Math.abs(RPG.joyY)>0.18)){sx=RPG.joyX;sy=RPG.joyY}
+    if((sx||sy)&&RPG.target&&(RPG.joyOn||(RPG.keySince&&performance.now()-RPG.keySince>200))){RPG.target=null;RPG.autoNear=null}
+    if(!sx&&!sy&&RPG.target){
+      var dx=RPG.target.x-RPG.px,dy=RPG.target.y-RPG.py,dist=Math.hypot(dx,dy);
+      var stopAt=RPG.autoNear?1.25:0.18;
+      if(dist<=stopAt){
+        var auto=RPG.autoNear;RPG.target=null;RPG.autoNear=null;
+        if(auto){RPG.near=auto;rpgInteract()}
+      }else{
+        var sp=4.3*dt,ent={x:RPG.px,y:RPG.py};
+        rpgTryMove(ent,dx/dist*Math.min(sp,dist),dy/dist*Math.min(sp,dist));
+        RPG.moving=Math.hypot(ent.x-RPG.px,ent.y-RPG.py)>0.001;
+        if(ent.x!==RPG.px)RPG.dir=ent.x>RPG.px?1:-1;
+        RPG.px=ent.x;RPG.py=ent.y;
+        if(!RPG.moving){RPG.target=null;RPG.autoNear=null}
+      }
+    }else if(sx||sy){
+      var len=Math.hypot(sx,sy);sx/=len;sy/=len;
+      var wx=(sx+2*sy)/2,wy=(2*sy-sx)/2,wl=Math.hypot(wx,wy)||1;
+      var ent2={x:RPG.px,y:RPG.py};
+      rpgTryMove(ent2,wx/wl*4.3*dt,wy/wl*4.3*dt);
+      RPG.moving=Math.hypot(ent2.x-RPG.px,ent2.y-RPG.py)>0.001;
+      if(sx)RPG.dir=sx>0?1:-1;
+      RPG.px=ent2.x;RPG.py=ent2.y;
+    }else RPG.moving=false;
+  }else RPG.moving=false;
+  if(RPG.moving){RPG.walk+=dt*9;RPG.movedOnce=true;
+    if(now-RPG.saveAt>4000){RPG.saveAt=now;rpgSavePos()}}
+  /* NPC 游荡 */
+  RPG.npcs.forEach(function(n){
+    if(n.kind==="func")return;
+    if(busy||(n.wait-=dt)>0)return;
+    if(!n.tx||Math.hypot(n.tx-n.x,n.ty-n.y)<0.3){
+      n.tx=clamp(n.x+(Math.random()-0.5)*7,1.6,RPG_W-1.6);
+      n.ty=clamp(n.y+(Math.random()-0.5)*5,1.6,RPG_H-1.6);
+      n.wait=1+Math.random()*3.5;return;
+    }
+    var ddx=n.tx-n.x,ddy=n.ty-n.y,dd=Math.hypot(ddx,ddy)||1;
+    rpgTryMove(n,ddx/dd*1.05*dt,ddy/dd*1.05*dt);
+    n.dir=ddx>0?1:-1;n.walk+=dt*7;
+  });
+  /* 怪物游荡 + 追击 + 遇怪战斗 */
+  if(!busy&&RPG.respawnAt&&now>RPG.respawnAt&&RPG.monsters.length<3){
+    RPG.respawnAt=0;
+    var node=currentNode();
+    if(node.cat==="wild"||node.cat==="nest"){
+      RPG.monsters.push({kind:"monster",name:"妖狼",power:7,x:2.5,y:2.5,tx:2.5,ty:2.5,wait:1,dir:1,walk:0});
+    }
+  }
+  for(var i=0;i<RPG.monsters.length;i++){
+    var m=RPG.monsters[i];
+    if(busy)break;
+    var mdx=RPG.px-m.x,mdy=RPG.py-m.y,md=Math.hypot(mdx,mdy);
+    if(md<0.78&&RPG.cool<=0){rpgMonsterBattle(m);break}
+    if(md<5.2&&RPG.cool<=0){
+      rpgTryMove(m,mdx/(md||1)*1.55*dt,mdy/(md||1)*1.55*dt);
+      m.dir=mdx>0?1:-1;m.walk+=dt*10;
+    }else if((m.wait-=dt)<=0){
+      if(!m.tx||Math.hypot(m.tx-m.x,m.ty-m.y)<0.3){
+        m.tx=clamp(m.x+(Math.random()-0.5)*8,1.6,RPG_W-1.6);
+        m.ty=clamp(m.y+(Math.random()-0.5)*6,1.6,RPG_H-1.6);
+        m.wait=1+Math.random()*3;
+      }else{
+        var wdx=m.tx-m.x,wdy=m.ty-m.y,wd=Math.hypot(wdx,wdy)||1;
+        rpgTryMove(m,wdx/wd*0.9*dt,wdy/wd*0.9*dt);
+        m.dir=wdx>0?1:-1;m.walk+=dt*8;
+      }
+    }
+  }
+  /* 最近可互动对象 */
+  var best=null,bestD=1.85;
+  function consider(o,d){if(d<bestD){bestD=d;best=o}}
+  RPG.npcs.forEach(function(n){consider(n,Math.hypot(n.x-RPG.px,n.y-RPG.py))});
+  RPG.spots.forEach(function(s){consider(s,Math.hypot(s.x-RPG.px,s.y-RPG.py))});
+  RPG.exits.forEach(function(e){consider(e,Math.hypot(e.x-RPG.px,e.y-RPG.py))});
+  RPG.near=busy?null:best;
+  var pr=$("rpgPrompt"),ib=$("rpgInteractBtn");
+  if(pr){
+    if(RPG.near){pr.textContent=(window.innerWidth>820?"E · ":"")+RPG.near.prompt;pr.classList.add("show")}
+    else pr.classList.remove("show");
+  }
+  if(ib)ib.classList.toggle("ready",!!RPG.near);
+}
+/* ---- 绘制 ---- */
+function rpgDraw(now){
+  var cv=$("rpgCanvas");if(!cv||!G)return;
+  var cssW=cv.clientWidth,cssH=cv.clientHeight;
+  if(!cssW||!cssH)return;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(cssW*dpr)||cv.height!==Math.round(cssH*dpr)){
+    cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
+  }
+  var ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled=false;
+  var node=currentNode(),sk=seasonKey(G.month);
+  var tw=clamp(cssW/10.5,42,78),th=tw/2;
+  var targetCamX=cssW/2-(RPG.px-RPG.py)*tw/2;
+  var targetCamY=cssH*0.47-(RPG.px+RPG.py)*th/2;
+  if(RPG.camX===null){RPG.camX=targetCamX;RPG.camY=targetCamY}
+  RPG.camX+=(targetCamX-RPG.camX)*0.16;RPG.camY+=(targetCamY-RPG.camY)*0.16;
+  function P(x,y,z){return[RPG.camX+(x-y)*tw/2,RPG.camY+(x+y)*th/2-(z||0)]}
+  var pal={
+    spring:["#33523c","#2c4734","#b8a888"],summer:["#2e5238","#274631","#b8a888"],
+    autumn:["#5c5232","#50462a","#c2a878"],winter:["#6e7c86","#606e78","#9aa4ac"]}[sk];
+  if(node.cat==="cave")pal=["#3a3f47","#32373f","#4a505c"];
+  if(node.id==="luanshi")pal=["#2e3a34","#27322c","#8a8a7a"];
+  ctx.fillStyle=node.cat==="cave"?"#22262c":"#22382a";
+  ctx.fillRect(0,0,cssW,cssH);
+  /* 地面菱形格 */
+  for(var gy=0;gy<RPG_H;gy++)for(var gx=0;gx<RPG_W;gx++){
+    var c=P(gx+0.5,gy+0.5);
+    if(c[0]<-tw||c[0]>cssW+tw||c[1]<-th||c[1]>cssH+th)continue;
+    var road=false;
+    if(node.cat==="village"||node.cat==="market")road=(gx>=12&&gx<=13)||(gy>=8&&gy<=9);
+    else if(node.cat==="sect")road=(gx>=12&&gx<=13&&gy>=5)||(gy>=9&&gy<=10&&gx>=8&&gx<=17);
+    else if(node.cat==="cave")road=(gx>=12&&gx<=13);
+    else road=(gy===9&&gx>1&&gx<RPG_W-2);
+    var water=node.id==="yucun"&&gy>=15;
+    ctx.fillStyle=water?"#3a5f7a":road?pal[2]:pal[(gx+gy)%2];
+    ctx.beginPath();
+    ctx.moveTo(c[0],c[1]-th/2);ctx.lineTo(c[0]+tw/2,c[1]);ctx.lineTo(c[0],c[1]+th/2);ctx.lineTo(c[0]-tw/2,c[1]);
+    ctx.closePath();ctx.fill();
+    if(!road&&!water&&(hashStr(gx+"|"+gy+"|"+node.id)%7===0)){
+      ctx.fillStyle="rgba(233,225,205,.16)";
+      ctx.fillRect(c[0]-2,c[1]-1,4,2);
+    }
+  }
+  function diamond(x,y,w,d,z,fill){
+    var a=P(x,y,z),b=P(x+w,y,z),cc=P(x+w,y+d,z),dd=P(x,y+d,z);
+    ctx.fillStyle=fill;ctx.beginPath();
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(cc[0],cc[1]);ctx.lineTo(dd[0],dd[1]);
+    ctx.closePath();ctx.fill();
+    return[a,b,cc,dd];
+  }
+  function box(x,y,w,d,hgt,cTop,cL,cR){
+    var a=P(x,y,0),b=P(x+w,y,0),cc=P(x+w,y+d,0),dd=P(x,y+d,0);
+    var a2=P(x,y,hgt),b2=P(x+w,y,hgt),c2=P(x+w,y+d,hgt),d2=P(x,y+d,hgt);
+    ctx.fillStyle=cL;ctx.beginPath();ctx.moveTo(dd[0],dd[1]);ctx.lineTo(cc[0],cc[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(d2[0],d2[1]);ctx.closePath();ctx.fill();
+    ctx.fillStyle=cR;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(cc[0],cc[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(b2[0],b2[1]);ctx.closePath();ctx.fill();
+    ctx.fillStyle=cTop;ctx.beginPath();ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(d2[0],d2[1]);ctx.closePath();ctx.fill();
+    return{a:a,b:b,c:cc,d:dd,a2:a2,b2:b2,c2:c2,d2:d2};
+  }
+  function tag(x,y,z,text,hot){
+    ctx.font="11px PixCN,serif";
+    var w=ctx.measureText(text).width+12,c=P(x,y,z);
+    ctx.fillStyle=hot?"#b3402e":"rgba(233,225,205,.94)";
+    ctx.fillRect(c[0]-w/2,c[1]-10,w,17);
+    ctx.strokeStyle="#17191d";ctx.lineWidth=1;ctx.strokeRect(c[0]-w/2,c[1]-10,w,17);
+    ctx.fillStyle=hot?"#fff":"#17191d";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(text,c[0],c[1]-1);
+  }
+  function drawProp(p){
+    var cx=p.x+p.w/2,cy=p.y+p.d/2,c;
+    if(p.type==="house"||p.type==="hall"){
+      var big=p.type==="hall",hgt=big?tw*1.15:tw*0.82;
+      var bx=box(p.x,p.y,p.w,p.d,hgt,big?"#3a5f7a":"#8a6d4e","#e9e1cd","#d8cdb2");
+      /* 屋顶：放大菱形 + 屋脊 */
+      diamond(p.x-0.35,p.y-0.35,p.w+0.7,p.d+0.7,hgt+tw*0.16,big?"#2c4a61":"#b3402e");
+      var r1=P(p.x+0.4,cy,hgt+tw*0.34),r2=P(p.x+p.w-0.4,cy,hgt+tw*0.34);
+      ctx.strokeStyle="#17191d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r1[0],r1[1]);ctx.lineTo(r2[0],r2[1]);ctx.stroke();
+      /* 门窗 */
+      c=P(cx,p.y+p.d,0);
+      ctx.fillStyle="#3a2a1a";ctx.fillRect(c[0]-tw*0.13,c[1]-hgt*0.52,tw*0.26,hgt*0.52);
+      ctx.fillStyle="#ffd97a";
+      ctx.fillRect(c[0]-tw*0.55,c[1]-hgt*0.62,tw*0.18,tw*0.18);
+      ctx.fillRect(c[0]+tw*0.37,c[1]-hgt*0.62,tw*0.18,tw*0.18);
+      if(p.label)tag(cx,cy,hgt+tw*0.62,p.label,false);
+    }else if(p.type==="stall"){
+      box(p.x,p.y+0.4,p.w,p.d-0.4,tw*0.34,"#8a6d4e","#6b4a2c","#5d3f24");
+      for(var si=0;si<4;si++)diamond(p.x+si*p.w/4-0.08,p.y-0.1,p.w/4+0.16,p.d+0.2,tw*0.72,si%2?"#e9e1cd":"#b3402e");
+      c=P(cx,cy,tw*0.42);
+      ctx.fillStyle="#c9a227";ctx.fillRect(c[0]-14,c[1],7,7);
+      ctx.fillStyle="#7fae94";ctx.fillRect(c[0]-3,c[1],7,7);
+      ctx.fillStyle="#7d9db5";ctx.fillRect(c[0]+8,c[1],7,7);
+      if(p.label)tag(cx,cy,tw*1.05,p.label,false);
+    }else if(p.type==="tree"){
+      c=P(cx,cy,0);
+      ctx.fillStyle="#3a2a1a";ctx.fillRect(c[0]-3,c[1]-tw*0.34,6,tw*0.34);
+      var leaf=sk==="winter"?"#4a6069":sk==="autumn"?"#8a6d2e":"#223f2e";
+      var leaf2=sk==="winter"?"#5a7079":sk==="autumn"?"#a8823a":"#2a5e42";
+      [[0.62,0.34,leaf],[0.5,0.58,leaf2],[0.36,0.8,leaf],[0.22,1.0,leaf2]].forEach(function(L){
+        ctx.fillStyle=L[2];
+        ctx.fillRect(c[0]-tw*L[0]/2,c[1]-tw*L[1],tw*L[0],tw*0.2);
+      });
+    }else if(p.type==="rock"){
+      box(p.x,p.y,p.w,p.d,tw*0.42,"#4a505c","#3a3f47","#2e333c");
+    }else if(p.type==="cavemouth"){
+      box(p.x,p.y,p.w,p.d,tw*1.0,"#4a505c","#3a3f47","#2e333c");
+      c=P(cx,p.y+p.d,0);
+      ctx.fillStyle="#0e0f12";
+      ctx.beginPath();ctx.moveTo(c[0]-tw*0.42,c[1]);ctx.lineTo(c[0]-tw*0.42,c[1]-tw*0.55);
+      ctx.lineTo(c[0],c[1]-tw*0.85);ctx.lineTo(c[0]+tw*0.42,c[1]-tw*0.55);ctx.lineTo(c[0]+tw*0.42,c[1]);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle="#7d9db5";ctx.fillRect(c[0]-3,c[1]-tw*0.4,6,6);
+      if(p.label)tag(cx,cy,tw*1.5,p.label,false);
+    }else if(p.type==="portal"){
+      var l=P(p.x,cy,0),r=P(p.x+p.w,cy,0);
+      ctx.fillStyle="#6b7f8c";
+      ctx.fillRect(l[0]-6,l[1]-tw*1.25,12,tw*1.25);
+      ctx.fillRect(r[0]-6,r[1]-tw*1.25,12,tw*1.25);
+      ctx.fillRect(l[0]-8,l[1]-tw*1.42,(r[0]-l[0])+16,tw*0.2);
+      c=P(cx,cy,tw*0.62);
+      var pulse=0.75+0.25*Math.sin(now/280);
+      ctx.fillStyle="rgba(159,216,216,"+(0.55*pulse)+")";
+      ctx.beginPath();ctx.moveTo(c[0],c[1]-tw*0.55);ctx.lineTo(c[0]+tw*0.3,c[1]);
+      ctx.lineTo(c[0],c[1]+tw*0.55);ctx.lineTo(c[0]-tw*0.3,c[1]);ctx.closePath();ctx.fill();
+      if(p.label)tag(cx,cy,tw*1.75,p.label,false);
+    }else if(p.type==="gate"){
+      var gl=P(p.x,cy,0),gr=P(p.x+p.w,cy,0);
+      ctx.fillStyle="#6b4a2c";
+      ctx.fillRect(gl[0]-5,gl[1]-tw*1.05,10,tw*1.05);
+      ctx.fillRect(gr[0]-5,gr[1]-tw*1.05,10,tw*1.05);
+      diamond(p.x-0.3,p.y-0.2,p.w+0.6,1.2,tw*1.2,"#3a5f7a");
+      tag(cx,cy,tw*1.62,p.label||"山门",false);
+    }else if(p.type==="well"){
+      box(p.x,p.y,p.w,p.d,tw*0.3,"#6e7c86","#4a505c","#3a3f47");
+      diamond(p.x+0.15,p.y+0.15,p.w-0.3,p.d-0.3,tw*0.32,"#3a5f7a");
+    }else if(p.type==="board"||p.type==="stele"){
+      c=P(cx,cy,0);
+      ctx.fillStyle="#5d3a22";ctx.fillRect(c[0]-3,c[1]-tw*0.5,6,tw*0.5);
+      ctx.fillStyle="#e9e1cd";ctx.fillRect(c[0]-tw*0.34,c[1]-tw*0.95,tw*0.68,tw*0.5);
+      ctx.strokeStyle="#17191d";ctx.strokeRect(c[0]-tw*0.34,c[1]-tw*0.95,tw*0.68,tw*0.5);
+      ctx.fillStyle="#b3402e";ctx.fillRect(c[0]-tw*0.24,c[1]-tw*0.85,tw*0.48,4);
+      ctx.fillStyle="#17191d";
+      ctx.fillRect(c[0]-tw*0.24,c[1]-tw*0.7,tw*0.4,3);
+      ctx.fillRect(c[0]-tw*0.24,c[1]-tw*0.58,tw*0.48,3);
+      if(p.label)tag(cx,cy,tw*1.3,p.label,RPG.near&&RPG.near.act===p.act);
+    }else if(p.type==="grave"){
+      c=P(cx,cy,0);
+      ctx.fillStyle="#8a8aa8";ctx.fillRect(c[0]-tw*0.16,c[1]-tw*0.55,tw*0.32,tw*0.55);
+      ctx.fillStyle="#3a3f47";ctx.fillRect(c[0]-tw*0.1,c[1]-tw*0.44,tw*0.2,3);
+      ctx.fillRect(c[0]-tw*0.1,c[1]-tw*0.32,tw*0.14,3);
+    }else if(p.type==="herb"){
+      diamond(p.x,p.y,p.w,p.d,2,"#2a4c37");
+      for(var hi=0;hi<10;hi++){
+        var hx=p.x+0.3+(hi%5)*(p.w-0.6)/4,hy=p.y+0.3+Math.floor(hi/5)*(p.d-0.6);
+        var hc=P(hx,hy,0);
+        ctx.fillStyle="#7fae94";ctx.fillRect(hc[0]-2,hc[1]-10,4,10);
+        ctx.fillStyle=hi%3?"#c9a227":"#d98a76";ctx.fillRect(hc[0]-3,hc[1]-14,6,5);
+      }
+      if(p.label)tag(cx,cy,tw*0.55,p.label,false);
+    }else if(p.type==="furnace"){
+      box(p.x,p.y,p.w,p.d,tw*0.62,"#5d422a","#4a3320","#3a2818");
+      c=P(cx,cy,tw*0.62);
+      ctx.fillStyle="#b3402e";ctx.fillRect(c[0]-8,c[1]-6,16,10);
+      ctx.fillStyle="#ffd97a";ctx.fillRect(c[0]-4,c[1]-3,8,5);
+      tag(cx,cy,tw*1.15,p.label||"丹炉",false);
+    }else if(p.type==="mat"){
+      diamond(p.x,p.y,p.w,p.d,3,"#c9a227");
+      diamond(p.x+0.25,p.y+0.25,p.w-0.5,p.d-0.5,5,"#b3402e");
+    }else if(p.type==="bones"){
+      c=P(cx,cy,0);
+      ctx.fillStyle="#e8e0cc";
+      ctx.fillRect(c[0]-16,c[1]-5,32,5);ctx.fillRect(c[0]-10,c[1]-11,20,5);
+      ctx.fillRect(c[0]+8,c[1]-17,12,11);
+      ctx.fillStyle="#17191d";ctx.fillRect(c[0]+11,c[1]-13,3,4);ctx.fillRect(c[0]+16,c[1]-13,3,4);
+    }
+  }
+  function drawPerson(x,y,robe,dir,walk,name,opts){
+    opts=opts||{};
+    var c=P(x,y,0),s=tw/56,bob=opts.moving?Math.abs(Math.sin(walk))*3*s:Math.sin(now/600+x)*1.2*s;
+    ctx.fillStyle="rgba(14,15,18,.4)";
+    ctx.beginPath();ctx.ellipse(c[0],c[1]+2,13*s,5*s,0,0,Math.PI*2);ctx.fill();
+    var leg=opts.moving?Math.sin(walk)*6*s:0;
+    ctx.fillStyle="#2a2016";
+    ctx.fillRect(c[0]-8*s+leg,c[1]-9*s,6*s,9*s);
+    ctx.fillRect(c[0]+2*s-leg,c[1]-9*s,6*s,9*s);
+    /* 长袍（阶梯像素边） */
+    ctx.fillStyle=robe;
+    ctx.fillRect(c[0]-13*s,c[1]-26*s-bob,26*s,18*s);
+    ctx.fillRect(c[0]-10*s,c[1]-36*s-bob,20*s,12*s);
+    ctx.fillStyle="rgba(14,15,18,.28)";
+    ctx.fillRect(c[0]+(dir>0?6:-13)*s,c[1]-26*s-bob,7*s,18*s);
+    ctx.fillStyle="#e9e1cd";ctx.fillRect(c[0]-3*s,c[1]-36*s-bob,6*s,12*s);
+    ctx.fillStyle=opts.player?"#c9a227":"#3a2a1a";
+    ctx.fillRect(c[0]-10*s,c[1]-25*s-bob,20*s,3.5*s);
+    var arm=opts.moving?Math.sin(walk)*5*s:0;
+    ctx.fillStyle=robe;
+    ctx.fillRect(c[0]-16*s,c[1]-34*s-bob+arm,5*s,15*s);
+    ctx.fillRect(c[0]+11*s,c[1]-34*s-bob-arm,5*s,15*s);
+    ctx.fillStyle="#eec9a3";
+    ctx.fillRect(c[0]-16*s,c[1]-20*s-bob+arm,5*s,5*s);
+    ctx.fillRect(c[0]+11*s,c[1]-20*s-bob-arm,5*s,5*s);
+    /* 头 */
+    ctx.fillRect(c[0]-8*s,c[1]-50*s-bob,16*s,15*s);
+    ctx.fillStyle=opts.hair||"#241a12";
+    ctx.fillRect(c[0]-9*s,c[1]-54*s-bob,18*s,7*s);
+    ctx.fillRect(c[0]-3*s,c[1]-60*s-bob,7*s,7*s);
+    if(opts.female){ctx.fillStyle="#c9a227";ctx.fillRect(c[0]+2*s,c[1]-61*s-bob,8*s,3*s)}
+    ctx.fillRect(c[0]-10*s,c[1]-48*s-bob,3*s,14*s);
+    ctx.fillRect(c[0]+7*s,c[1]-48*s-bob,3*s,14*s);
+    ctx.fillStyle="#1a1210";
+    ctx.fillRect(c[0]+(dir>0?2:-6)*s,c[1]-43*s-bob,3*s,3.5*s);
+    ctx.fillRect(c[0]+(dir>0?-5:3)*s,c[1]-43*s-bob,3*s,3.5*s);
+    if(opts.player&&REALMS[G.realm].tier>=2){
+      var fy=Math.sin(now/420)*3*s;
+      ctx.fillStyle="#dfe9ee";
+      ctx.fillRect(c[0]+17*s,c[1]-52*s+fy,3.5*s,22*s);
+      ctx.fillStyle="#c9a227";ctx.fillRect(c[0]+14*s,c[1]-31*s+fy,9*s,3.5*s);
+    }
+    if(name)tag(x,y,tw*1.32,name,!!opts.hot);
+    if(opts.mark){
+      ctx.fillStyle="#b3402e";ctx.font="bold "+Math.round(17*s+6)+"px PixCN,serif";
+      ctx.textAlign="center";ctx.fillText(opts.mark,c[0],c[1]-66*s-bob);
+    }
+  }
+  function drawMonster(m){
+    var c=P(m.x,m.y,0),s=tw/56,bob=Math.abs(Math.sin(m.walk))*3*s;
+    ctx.fillStyle="rgba(14,15,18,.4)";
+    ctx.beginPath();ctx.ellipse(c[0],c[1]+2,17*s,6*s,0,0,Math.PI*2);ctx.fill();
+    var ghost=/魂|鬼/.test(m.name),snake=/蟒|蛇/.test(m.name);
+    if(ghost){
+      ctx.fillStyle="rgba(159,216,216,.9)";
+      ctx.fillRect(c[0]-12*s,c[1]-46*s-bob,24*s,30*s);
+      ctx.fillRect(c[0]-9*s,c[1]-54*s-bob,18*s,10*s);
+      for(var gi=0;gi<3;gi++)ctx.fillRect(c[0]-12*s+gi*9*s,c[1]-16*s-bob,6*s,8*s);
+      ctx.fillStyle="#b3402e";
+      ctx.fillRect(c[0]-6*s,c[1]-42*s-bob,4*s,5*s);
+      ctx.fillRect(c[0]+3*s,c[1]-42*s-bob,4*s,5*s);
+    }else if(snake){
+      ctx.fillStyle="#2a6b4a";
+      ctx.fillRect(c[0]-20*s,c[1]-10*s,40*s,9*s);
+      ctx.fillRect(c[0]-13*s,c[1]-19*s,27*s,9*s);
+      ctx.fillRect(c[0]+(m.dir>0?8:-22)*s,c[1]-34*s-bob,14*s,15*s);
+      ctx.fillStyle="#b3402e";ctx.fillRect(c[0]+(m.dir>0?17:-18)*s,c[1]-29*s-bob,4*s,4*s);
+    }else{
+      var col=/熊/.test(m.name)?"#5d422a":/狼/.test(m.name)?"#6e7a8c":/傀儡/.test(m.name)?"#6b7f8c":"#7a4a2e";
+      var leg=Math.sin(m.walk)*5*s;
+      ctx.fillStyle=col;
+      ctx.fillRect(c[0]-15*s+leg,c[1]-13*s,6*s,13*s);
+      ctx.fillRect(c[0]+9*s-leg,c[1]-13*s,6*s,13*s);
+      ctx.fillRect(c[0]-19*s,c[1]-31*s-bob,38*s,20*s);
+      ctx.fillRect(c[0]+(m.dir>0?13:-29)*s,c[1]-40*s-bob,17*s,16*s);
+      ctx.fillRect(c[0]+(m.dir>0?15:-27)*s,c[1]-47*s-bob,5*s,8*s);
+      ctx.fillRect(c[0]+(m.dir>0?24:-18)*s,c[1]-47*s-bob,5*s,8*s);
+      ctx.fillRect(c[0]+(m.dir>0?-25:17)*s,c[1]-36*s-bob,8*s,5*s);
+      ctx.fillStyle="#d98a76";ctx.fillRect(c[0]+(m.dir>0?23:-25)*s,c[1]-34*s-bob,4*s,4*s);
+      ctx.fillStyle="#e9e1cd";
+      ctx.fillRect(c[0]+(m.dir>0?27:-29)*s,c[1]-25*s-bob,3*s,6*s);
+    }
+    tag(m.x,m.y,tw*1.18,m.name,true);
+  }
+  /* 深度排序绘制：建筑 / 人 / 怪 / 路牌 */
+  var drawList=[];
+  RPG.props.forEach(function(p){drawList.push({d:p.x+p.y+p.w+p.d,fn:function(){drawProp(p)}})});
+  RPG.exits.forEach(function(e){
+    drawList.push({d:e.x+e.y-0.4,fn:function(){
+      var c=P(e.x,e.y,0);
+      ctx.fillStyle="rgba(201,162,39,.25)";
+      ctx.beginPath();ctx.ellipse(c[0],c[1],tw*0.42,tw*0.2,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#5d3a22";ctx.fillRect(c[0]-3,c[1]-tw*0.62,6,tw*0.62);
+      tag(e.x,e.y,tw*0.95,"→ "+nodeById(e.to).name.split(" · ")[0],RPG.near===e);
+    }});
+  });
+  RPG.npcs.forEach(function(n){
+    drawList.push({d:n.x+n.y,fn:function(){
+      drawPerson(n.x,n.y,n.robe,n.dir,n.walk,n.name,
+        {moving:n.kind!=="func"&&n.wait<=0,hot:RPG.near===n,mark:n.foe?"!":(RPG.near===n?"E":"")});
+    }});
+  });
+  RPG.monsters.forEach(function(m){drawList.push({d:m.x+m.y,fn:function(){drawMonster(m)}})});
+  drawList.push({d:RPG.px+RPG.py,fn:function(){
+    drawPerson(RPG.px,RPG.py,G.gender==="女"?"#8a4a6e":"#33586e",RPG.dir,RPG.walk,G.name,
+      {moving:RPG.moving,player:true,female:G.gender==="女",hot:true});
+    if(G.pet){
+      var pc=P(RPG.px-RPG.dir*0.75,RPG.py+0.45,0),s=tw/56;
+      ctx.fillStyle="#c98a4e";
+      ctx.fillRect(pc[0]-9*s,pc[1]-11*s,18*s,9*s);
+      ctx.fillRect(pc[0]+(RPG.dir>0?5:-14)*s,pc[1]-18*s,10*s,9*s);
+      ctx.fillRect(pc[0]+(RPG.dir>0?5:-14)*s,pc[1]-22*s,3*s,5*s);
+      ctx.fillRect(pc[0]+(RPG.dir>0?12:-7)*s,pc[1]-22*s,3*s,5*s);
+    }
+  }});
+  drawList.sort(function(a,b){return a.d-b.d});
+  drawList.forEach(function(o){o.fn()});
+  /* 点地目标标记 */
+  if(RPG.target){
+    var tc=P(RPG.target.x,RPG.target.y,0);
+    ctx.strokeStyle="#c9a227";ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(tc[0],tc[1],12+3*Math.sin(now/160),6+2*Math.sin(now/160),0,0,Math.PI*2);ctx.stroke();
+  }
+  /* 灵气浮尘 */
+  ctx.fillStyle="rgba(233,225,205,.5)";
+  for(var pi=0;pi<22;pi++){
+    var px2=(hashStr("mote"+pi)%cssW+now*0.012*(1+pi%3))%cssW;
+    var py2=(hashStr("motey"+pi)%cssH+Math.sin(now/900+pi)*8+cssH)%cssH;
+    ctx.fillRect(px2,py2,2.5,2.5);
+  }
+  if(RPG.cool>0&&pendingChoice===null){
+    /* 战后短暂无敌提示不打扰画面 */
+  }
+}
+/* ---- 输入：键盘 / 摇杆 / 点地 ---- */
+(function rpgInput(){
+  document.addEventListener("keydown",function(e){
+    var t=e.target;
+    if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
+    if(!G||$("game").classList.contains("hidden"))return;
+    var k=e.key.toLowerCase();
+    var dirKey=null;
+    if(k==="arrowleft"||k==="a"){RPG.keys.left=1;dirKey=[-1,0];e.preventDefault()}
+    else if(k==="arrowright"||k==="d"){RPG.keys.right=1;dirKey=[1,0];e.preventDefault()}
+    else if(k==="arrowup"||k==="w"){RPG.keys.up=1;dirKey=[0,-1];e.preventDefault()}
+    else if(k==="arrowdown"||k==="s"){RPG.keys.down=1;dirKey=[0,1];e.preventDefault()}
+    if(dirKey&&!e.repeat&&!rpgBusy()){
+      if(!RPG.keySince)RPG.keySince=performance.now();
+      var wx=(dirKey[0]+2*dirKey[1])/2,wy=(2*dirKey[1]-dirKey[0])/2,wl=Math.hypot(wx,wy)||1;
+      RPG.target={x:clamp(RPG.px+wx/wl*1.6,0.8,RPG_W-0.8),y:clamp(RPG.py+wy/wl*1.6,0.8,RPG_H-0.8)};
+      RPG.autoNear=null;
+    }
+    else if(k==="e"||k==="enter"){if(RPG.near){e.preventDefault();rpgInteract()}}
+    else if(k===" "){if(RPG.near&&t===document.body){e.preventDefault();rpgInteract()}}
+    else if(k==="m"){openMap()}
+  });
+  document.addEventListener("keyup",function(e){
+    var k=e.key.toLowerCase();
+    if(k==="arrowleft"||k==="a")RPG.keys.left=0;
+    else if(k==="arrowright"||k==="d")RPG.keys.right=0;
+    else if(k==="arrowup"||k==="w")RPG.keys.up=0;
+    else if(k==="arrowdown"||k==="s")RPG.keys.down=0;
+    if(!RPG.keys.left&&!RPG.keys.right&&!RPG.keys.up&&!RPG.keys.down)RPG.keySince=0;
+  });
+  function bind(){
+    var cv=$("rpgCanvas"),joy=$("rpgJoy"),knob=$("rpgKnob"),ib=$("rpgInteractBtn"),pr=$("rpgPrompt");
+    if(!cv||cv._rpgBound)return;cv._rpgBound=1;
+    cv.addEventListener("pointerdown",function(e){
+      if(rpgBusy())return;
+      var rect=cv.getBoundingClientRect();
+      var mx=e.clientX-rect.left,my=e.clientY-rect.top;
+      var tw=clamp(rect.width/10.5,42,78),th=tw/2;
+      /* 先看是否点了人/路牌/设施（屏幕距离） */
+      var cands=RPG.npcs.concat(RPG.exits).concat(RPG.spots);
+      var best=null,bestD=52;
+      cands.forEach(function(o){
+        var sx=RPG.camX+(o.x-o.y)*tw/2,sy=RPG.camY+(o.x+o.y)*th/2-tw*0.45;
+        var d=Math.hypot(sx-mx,sy-my);
+        if(d<bestD){bestD=d;best=o}
+      });
+      if(best){
+        if(Math.hypot(best.x-RPG.px,best.y-RPG.py)<=1.85){RPG.near=best;rpgInteract();return}
+        RPG.target={x:best.x,y:best.y};RPG.autoNear=best;return;
+      }
+      var a=(mx-RPG.camX)/(tw/2),b=(my-RPG.camY)/(th/2);
+      var wx=(a+b)/2,wy=(b-a)/2;
+      RPG.target={x:clamp(wx,0.8,RPG_W-0.8),y:clamp(wy,0.8,RPG_H-0.8)};
+      RPG.autoNear=null;
+    });
+    if(joy){
+      var joyId=null;
+      function joyMove(e){
+        var r=joy.getBoundingClientRect();
+        var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+        var d=Math.hypot(dx,dy),max=r.width/2-8;
+        if(d>max){dx=dx/d*max;dy=dy/d*max}
+        RPG.joyX=dx/max;RPG.joyY=dy/max;RPG.joyOn=true;
+        if(knob)knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+      }
+      function joyEnd(){
+        joyId=null;RPG.joyOn=false;RPG.joyX=0;RPG.joyY=0;
+        if(knob)knob.style.transform="translate(-50%,-50%)";
+        rpgSavePos();
+      }
+      joy.addEventListener("pointerdown",function(e){
+        joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
+      });
+      joy.addEventListener("pointermove",function(e){if(e.pointerId===joyId)joyMove(e)});
+      joy.addEventListener("pointerup",joyEnd);
+      joy.addEventListener("pointercancel",joyEnd);
+    }
+    if(ib)ib.addEventListener("click",function(){rpgInteract()});
+    if(pr)pr.addEventListener("click",function(){rpgInteract()});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);
+  else bind();
+})();
+
 function renderLocPanel(){
   var el=$("locPanel");if(!el||!G)return;
   var n=currentNode();
@@ -4077,6 +4867,7 @@ function renderLocPanel(){
   else if(n.cat==="secret"){acts=[["secret","进入秘境","三关连闯"],["exploreHere","在入口附近探查","1月"]]}
   else if(n.cat==="cave"){acts=[["cultivate","闭关修炼","按所选月数"],["break","突破瓶颈","2月"],["cave","洞府升级 · 灵宠",""],["alchemy","炼丹","1月"]]}
   else{acts=[["exploreHere","探索此地","1月"],["nest","妖兽巢穴","三波连战"],["secret","秘境入口",""]]}
+  acts.push(["map","大地图",""]);
   var npcs=npcsAtNode(n);
   el.innerHTML="<h3>"+esc(n.name)+' <span class="sub">'+esc(n.tag)+"</span></h3>"+
    '<p class="loc-desc">'+esc(n.desc)+"</p>"+
@@ -4100,6 +4891,7 @@ function renderLocPanel(){
       else if(a==="break")openBreakthrough();
       else if(a==="cave")openCave();
       else if(a==="alchemy")openAlchemy();
+      else if(a==="map")openMap();
     };
   });
   Array.prototype.forEach.call(el.querySelectorAll("[data-npckind]"),function(b){
@@ -4117,13 +4909,6 @@ function renderLocPanel(){
       openDialogue(G.relations.length-1);
     };
   });
-}
-function openMap(){
-  closeModal();
-  var sc=$("scene");
-  if(window.innerWidth<=820)window.scrollTo({top:0,behavior:"smooth"});
-  else if(sc)sc.scrollIntoView({behavior:"smooth",block:"start"});
-  toast("点地图上的地点移动");
 }
 function arrivalEvent(n){
   if(n.cat==="nest"){startNest(true);return}
@@ -4155,8 +4940,9 @@ function travelTo(n){
   advanceMonths(n.months);
   if(!G.alive){afterAction();return}
   logAdd("你来到【<b>"+esc(n.name)+"</b>】（"+n.tag+"，路程"+n.months+"月）。"+esc(n.desc),"tiandao");
-  auditAdd("大地图移动至【"+n.name+"】");
-  arrivalEvent(n);
+  auditAdd("移动至【"+n.name+"】");
+  if(n.cat==="nest"||n.cat==="secret"||n.cat==="cave"||Math.random()<0.55)arrivalEvent(n);
+  else logAdd("一路平安。你在【"+esc(n.name)+"】落脚，四下走走，与人聊聊，或去路牌处继续赶路。");
   afterAction();
 }
 
@@ -4262,7 +5048,7 @@ function startGame(){
     insight:2,breakPity:0,goalIdx:0,milestones:[],lastRewardTurn:0,rogueRep:0,
     cave:{array:0,herb:0,guard:0},petLevel:0,petExp:0,secretCleared:0,lifeWarn:0,
     wanted:0,sectRank:0,gear:{weapon:null,armor:null,trinket:null},gearBag:[],sworn:[],partner:null,enemies:[],mapNode:null,
-    seed:(Math.floor(Math.random()*0xffffffff)>>>0),procCount:0,loopStreak:0,lastActKind:null,talkAt:{},npcAiAt:-99,rumorBoost:0
+    seed:(Math.floor(Math.random()*0xffffffff)>>>0),rpgVer:1,rpgPos:null,procCount:0,loopStreak:0,lastActKind:null,talkAt:{},npcAiAt:-99,rumorBoost:0
   };
   G.world=WORLD_MODS[G.seed%WORLD_MODS.length].id;
   /* 出身专属开局加成 */
@@ -4297,6 +5083,7 @@ function startGame(){
   logAdd("天象【<b>"+worldMod(G).name+"</b>】："+worldMod(G).desc+"（种子"+seedCode(G.seed)+"）","tiandao");
   auditAdd("天道种子"+seedCode(G.seed)+"，天象【"+worldMod(G).name+"】");
   logAdd("序章 · "+esc(o.hook));
+  logAdd("<b>RPG 操作：</b>摇杆、WASD 或点地走动；靠近人物、建筑、路牌点「互动」（电脑按 E）。先做完眼前的序章抉择，再去村里走走。","tiandao");
   logAdd("主线【"+esc(G.mainlineName.replace(/^[①-⑭] /,""))+"】命格【"+esc(fateNames(G))+"】专精【"+specById(G.spec).name+"】。寿元"+lifespan(G)+"岁，今年"+Math.floor(G.age)+"岁。","tiandao");
   if(legacyNote)logAdd("<b>"+esc(legacyNote)+"</b>","tiandao");
   checkAchievements();
@@ -4521,7 +5308,7 @@ $("cmdInput").addEventListener("keydown",function(e){if(e.key==="Enter")runComma
       $("creation").classList.add("hidden");$("game").classList.remove("hidden");
       renderGame();
       if(!G.alive)die(G.ending||"身死道消","这一世已经结束。");
-      else{checkGoals();save();renderGame();toast("存档已载入："+G.name+" · "+REALMS[G.realm].name)}
+      else{checkGoals();var _mig=G._rpgMigrated;delete G._rpgMigrated;save();renderGame();toast("存档已载入"+(_mig?"（已转入 RPG 场景模式）":"")+"："+G.name+" · "+REALMS[G.realm].name)}
     }
     var bh=$("bootHint");if(bh)bh.parentNode.removeChild(bh);
   }catch(err){
