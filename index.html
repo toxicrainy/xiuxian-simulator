@@ -788,6 +788,104 @@ body.show-policy #policyRow{display:flex}
 #actionCard #policyRow::before{content:none}
 #actionCard #actionGrid .act{display:block}
 #actionCard .goal-line{display:block}
+
+/* ===== 回合制 RPG 战斗场景 ===== */
+#battleScene{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(#1b2a33 0 34%,#22382a 34% 62%,#2c4734 62% 100%);color:var(--paper)}
+#battleScene.hidden{display:none}
+#battleScene::before{content:"";position:absolute;left:0;right:0;top:16%;height:30%;pointer-events:none;
+  background:#1c2f26;
+  clip-path:polygon(0 100%,0 62%,7% 38%,14% 60%,22% 26%,31% 58%,40% 34%,49% 62%,58% 22%,67% 56%,76% 36%,85% 60%,93% 40%,100% 58%,100% 100%)}
+#battleScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;
+  background-image:linear-gradient(rgba(233,225,205,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(233,225,205,.13) 1px,transparent 1px);
+  background-size:44px 22px}
+.bt-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:rgba(14,15,18,.82);border-bottom:2px solid var(--line2)}
+.bt-top .bt-title{font-size:19px;color:var(--gold2);letter-spacing:.06em}
+.bt-top .bt-round{background:var(--red);color:#fff;padding:1px 10px;font-size:14px}
+.bt-top .bt-order{color:var(--muted);font-size:13.5px}
+.bt-stage{position:relative;z-index:2;flex:1;min-height:0}
+.bt-fighter{position:absolute;width:min(300px,44vw);text-align:center}
+.bt-fighter.enemy{right:4vw;top:4%}
+.bt-fighter.me{left:4vw;bottom:3%}
+.bt-card{background:rgba(14,15,18,.88);border:2px solid var(--line2);padding:7px 10px 8px;text-align:left;margin-bottom:6px}
+.bt-fighter.me .bt-card{margin:6px 0 0}
+.bt-card .bt-name{font-size:17px;line-height:1.3;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bt-card .bt-name small{color:var(--muted);font-size:12px}
+.bt-bar{height:13px;background:#0e0f12;border:1px solid var(--line2);margin-top:5px;position:relative;overflow:hidden}
+.bt-bar>i{display:block;height:100%;background:var(--red);transition:width .45s steps(9)}
+.bt-bar.mana{height:13px}.bt-bar.mana>i{background:var(--blue)}
+.bt-bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff;text-shadow:1px 1px 0 #0e0f12}
+.bt-status{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;min-height:20px}
+.bt-status i{font-style:normal;font-size:11.5px;border:1px solid var(--gold);color:var(--gold2);padding:0 6px;line-height:1.6;background:rgba(14,15,18,.7)}
+.bt-status i.bad{border-color:var(--red);color:var(--pink)}
+.bt-sprite{position:relative;height:clamp(104px,24dvh,168px);display:flex;align-items:flex-end;justify-content:center}
+.bt-sprite svg{height:100%;max-width:100%;shape-rendering:crispEdges;filter:drop-shadow(0 6px 0 rgba(14,15,18,.45))}
+.bt-fighter.boss .bt-sprite{height:clamp(128px,30dvh,210px)}
+.bt-fighter .faxiang{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:230px;opacity:.3;pointer-events:none}
+.bt-fighter .faxiang svg{height:230px;filter:drop-shadow(0 0 6px rgba(201,162,39,.8))}
+.bt-shadow{width:62%;height:14px;margin:-4px auto 0;background:rgba(14,15,18,.5);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+.bt-sprite.lunge-r{animation:btLungeR .5s steps(5)}
+.bt-sprite.lunge-l{animation:btLungeL .5s steps(5)}
+.bt-sprite.hit{animation:btHit .5s steps(5)}
+.bt-sprite.cast{animation:btCast .5s steps(5)}
+.bt-sprite.down{opacity:.35;filter:grayscale(1)}
+@keyframes btLungeR{40%{transform:translateX(34px)}}
+@keyframes btLungeL{40%{transform:translateX(-34px)}}
+@keyframes btHit{25%{transform:translateX(10px);opacity:.5}55%{transform:translateX(-8px)}80%{opacity:.65}}
+@keyframes btCast{40%{transform:translateY(-10px);filter:drop-shadow(0 0 14px rgba(227,197,102,.95))}}
+.bt-float{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:5;pointer-events:none;
+  font-size:26px;color:#fff;text-shadow:2px 2px 0 #0e0f12;white-space:nowrap;animation:btFloat 1.05s steps(10) forwards}
+.bt-float.crit{color:var(--gold2);font-size:33px}
+.bt-float.heal{color:var(--jade)}
+.bt-float.miss{color:var(--muted);font-size:20px}
+@keyframes btFloat{to{transform:translate(-50%,-58px);opacity:0}}
+.bt-panel{position:relative;z-index:3;display:grid;grid-template-columns:1.15fr 1fr;gap:10px;
+  padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(14,15,18,.93);border-top:2px solid var(--gold)}
+.bt-log{min-height:118px;overflow:hidden;font-size:15.5px;line-height:1.65;color:var(--paper)}
+.bt-log div{opacity:.55}.bt-log div:last-child{opacity:1;color:var(--gold2)}
+.bt-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+.bt-menu.sub{grid-template-columns:1fr 1fr}
+.bt-cmd{border:2px solid var(--line2);background:var(--panel2);color:var(--paper);min-height:54px;
+  font-size:17px;line-height:1.3;padding:7px 6px;text-align:center}
+.bt-cmd small{display:block;color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:2px}
+.bt-cmd:hover:not(:disabled),.bt-cmd:focus-visible{border-color:var(--gold);color:var(--gold2)}
+.bt-cmd:active:not(:disabled){transform:translateY(1px);background:var(--red2);color:#fff}
+.bt-cmd:disabled{opacity:.42;cursor:default}
+.bt-cmd.back{border-color:var(--gold)}
+.bt-result{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,11,13,.62)}
+.bt-result.hidden{display:none}
+.bt-result-box{background:var(--panel);border:2px solid var(--gold);max-width:520px;width:100%;padding:18px 18px 14px;text-align:center}
+.bt-result-box h2{margin:0 0 8px;font-size:30px;font-weight:400;color:var(--gold2);letter-spacing:.1em}
+.bt-result-box.win h2{color:var(--jade)}
+.bt-result-box.lose h2{color:var(--pink)}
+.bt-result-box p{margin:5px 0;font-size:15.5px;line-height:1.7;color:var(--paper)}
+.bt-result-box .bt-loot{color:var(--gold2)}
+.bt-result-box button{margin-top:12px;min-width:180px}
+@media(max-width:820px){
+  .bt-top{padding-left:9px;padding-right:9px;gap:7px}
+  .bt-top .bt-title{font-size:16px}
+  .bt-top .bt-order{font-size:12px;width:100%}
+  .bt-fighter{width:47vw}
+  .bt-fighter.enemy{right:2vw;top:2%}
+  .bt-fighter.me{left:2vw;bottom:2%}
+  .bt-card{padding:5px 7px 6px}
+  .bt-card .bt-name{font-size:14.5px}
+  .bt-sprite{height:clamp(88px,19dvh,128px)}
+  .bt-fighter.boss .bt-sprite{height:clamp(108px,23dvh,156px)}
+  .bt-fighter .faxiang{height:160px}.bt-fighter .faxiang svg{height:160px}
+  .bt-panel{grid-template-columns:1fr;gap:7px;padding:8px 9px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bt-log{min-height:62px;font-size:14.5px;line-height:1.55}
+  .bt-cmd{min-height:52px;font-size:16px;padding:6px 3px}
+  .bt-cmd small{font-size:10.5px}
+  .bt-float{font-size:23px}.bt-float.crit{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bt-sprite.lunge-r,.bt-sprite.lunge-l,.bt-sprite.hit,.bt-sprite.cast{animation:none}
+  .bt-bar>i{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -810,7 +908,7 @@ body.show-policy #policyRow{display:flex}
 <rect x="120" y="158" width="4" height="4" fill="#c9a227"/><rect x="560" y="150" width="4" height="4" fill="#c9a227"/><rect x="640" y="162" width="4" height="4" fill="#7fae94"/>
 </svg></div>
     <h1 class="title">修仙模拟器</h1>
-    <p class="hint">开放像素修仙：创角后直接进入全屏场景，自由探索、入定加速、御剑飞行、实时施法。命格、灵根、隐藏判定都能重抽，定下后锁定；寿元有限，灵气与昼夜都在变。</p>
+    <p class="hint">开放像素修仙：创角后直接进入全屏场景，自由探索、入定加速、御剑飞行、回合制战斗。命格、灵根、隐藏判定都能重抽，定下后锁定；寿元有限，灵气与昼夜都在变。</p>
     <div class="steps" id="stepPills"></div>
 
     <!-- 步骤一 -->
@@ -919,7 +1017,7 @@ body.show-policy #policyRow{display:flex}
         <button type="button" class="rpg-interact" id="rpgInteractBtn">互动<small>对话/进入</small></button>
         <canvas id="minimap" width="276" height="196" aria-label="小地图，点开看三级地图"></canvas>
         <div id="modeBar"><button type="button" id="peaceBtn">和平</button><button type="button" id="flyBtn">御剑</button></div>
-        <div id="spellBar" aria-label="术法栏"></div>
+        <div id="spellBar" aria-label="迎战"></div>
       </div>
       <div class="loc-panel" id="locPanel"></div>
       <div class="log-box" id="logBox">
@@ -983,7 +1081,7 @@ body.show-policy #policyRow{display:flex}
   <nav class="tabbar" aria-label="快捷栏">
     <button data-act="panel">人物<small>面板</small></button>
     <button data-act="bag">行囊<small>储物袋</small></button>
-    <button type="button" id="hotSpells">术法<small>1~4 施放</small></button>
+    <button type="button" id="hotSpells">术法<small>战斗中施放</small></button>
     <button type="button" id="hotMeditate">入定<small>时间加速</small></button>
     <button type="button" id="hotCultivate">修炼<small>闭关/方针</small></button>
     <button data-act="explore">探索<small>游历1月</small></button>
@@ -992,6 +1090,48 @@ body.show-policy #policyRow{display:flex}
     <button type="button" data-ui="log" id="tabLog">日志</button>
   </nav>
 </section>
+</div>
+
+<!-- ================= 回合制战斗场景 ================= -->
+<div id="battleScene" class="hidden" role="dialog" aria-modal="true" aria-label="回合制战斗">
+  <div class="bt-top">
+    <span class="bt-title" id="btTitle">战斗</span>
+    <span class="bt-round" id="btRound">第 1 回合</span>
+    <span class="bt-order" id="btOrder"></span>
+  </div>
+  <div class="bt-stage">
+    <div class="bt-fighter enemy" id="btEnemy">
+      <div class="bt-card">
+        <div class="bt-name"><span id="btEnemyName">敌人</span><small id="btEnemyMeta"></small></div>
+        <div class="bt-bar"><i id="btEnemyHpBar"></i><span id="btEnemyHpText"></span></div>
+        <div class="bt-bar mana"><i id="btEnemyManaBar"></i><span id="btEnemyManaText"></span></div>
+        <div class="bt-status" id="btEnemyStatus"></div>
+      </div>
+      <div class="bt-sprite" id="btEnemySprite"></div>
+      <div class="bt-shadow"></div>
+    </div>
+    <div class="bt-fighter me" id="btMe">
+      <div class="bt-sprite" id="btMeSprite"></div>
+      <div class="bt-shadow"></div>
+      <div class="bt-card">
+        <div class="bt-name"><span id="btMeName">你</span><small id="btMeMeta"></small></div>
+        <div class="bt-bar"><i id="btMeHpBar"></i><span id="btMeHpText"></span></div>
+        <div class="bt-bar mana"><i id="btMeManaBar"></i><span id="btMeManaText"></span></div>
+        <div class="bt-status" id="btMeStatus"></div>
+      </div>
+    </div>
+    <div class="bt-result hidden" id="btResult">
+      <div class="bt-result-box" id="btResultBox">
+        <h2 id="btResultTitle">胜利</h2>
+        <div id="btResultBody"></div>
+        <button type="button" class="btn primary" id="btContinue">继续</button>
+      </div>
+    </div>
+  </div>
+  <div class="bt-panel">
+    <div class="bt-log" id="btLog" aria-live="polite"></div>
+    <div class="bt-menu" id="btMenu"></div>
+  </div>
 </div>
 
 <div class="modal-mask" id="modalMask"><div class="modal" id="modalBox"></div></div>
@@ -1064,7 +1204,7 @@ var SHOP=[
  {name:"黄龙丹",price:75,desc:"药力醇厚，修为+28。",use:{cult:28}},
  {name:"回春丹",price:40,desc:"疗伤圣药，气血+45。",use:{hp:45}},
  {name:"清灵丹",price:56,desc:"解毒清心，气血+20，心魔失败计数清零。",use:{hp:20,clearDemon:1}},
- {name:"低阶符箓",price:32,desc:"斗法时自动激发，胜率大增（一次性）。",use:{talisman:1}},
+ {name:"低阶符箓",price:32,desc:"回合战斗中在「符箓」指令里激发，威力×2.3（一次性）。",use:{talisman:1}},
  {name:"延寿丹",price:2400,desc:"寿元+10，限服一枚。",use:{life:10}},
  {name:"筑基丹",price:950,desc:"筑基核心丹药，突破+30%。坊市有价无市。"},
  {name:"凝丹丸",price:4800,desc:"结丹辅助，突破+10%。"},
@@ -1093,7 +1233,7 @@ E("village","山洪毁田","夜里暴雨如注，山洪冲垮了田埂。村民�
  {t:"在岸上接应",hint:"稳妥",ch:90,ok:"你递绳子、搬石头，忙到天亮。村长拍拍你的肩：『好孩子。』",fx:{rep:3,c:3},fail:"忙乱中你扭了脚，瘸了几天。",ffx:{h:-8}},
  {t:"回屋睡觉",hint:"事不关己",ch:100,ok:"你关上门，听着雨声睡去。修仙者本就仙凡有别——可那哭喊声，在梦里响了一夜。",fx:{mind:-0}}]),
 E("village","马贼下山","马贼趁夜摸进村子，火光里刀影乱晃，为首的竟是个炼气三层的散修。",[
- {t:"设伏偷袭贼首",hint:"战斗判定",cb:{name:"马贼首领（炼气三层）",power:28,lootS:60,lootI:"低阶符箓"},ok:"你借着夜色摸到他身后，一击得手！马贼群龙无首，仓皇退去。",fail:"他反手一掌震得你气血翻涌，你滚下土坡才保住性命。"},
+ {t:"设伏偷袭贼首",hint:"回合战斗",cb:{name:"马贼首领（炼气三层）",power:28,lootS:60,lootI:"低阶符箓"},ok:"你借着夜色摸到他身后，一击得手！马贼群龙无首，仓皇退去。",fail:"他反手一掌震得你气血翻涌，你滚下土坡才保住性命。"},
  {t:"护着家人躲进地窖",hint:"心性判定",ch:75,ck:"mind",ok:"你屏息凝神，听着马蹄声远去。一家人平安，母亲在地窖里摸到一坛祖传药酒。",fx:{i:"回春丹"},fail:"野狗叫了一声，马贼踹开地窖门，抢走了家中积蓄。",ffx:{s:-30,h:-10}},
  {t:"敲锣示警",hint:"气运判定",ch:65,ck:"luck",ok:"锣声惊醒全村，猎户们张弓搭箭，马贼见势不妙退了。你成了村里的功臣。",fx:{rep:8,s:15},fail:"锣声引来了马贼，一刀劈在你肩上。",ffx:{h:-30}}]),
 E("village","游方道士相面","一个邋遢道士在村口摆摊，眯眼打量你：『小友骨骼……啧，有点意思。』",[
@@ -1109,7 +1249,7 @@ E("village","后山青虹","后山深处又有异光闪动，猎户说看见一�
  {t:"入山寻剑",hint:"气运判定 · 凶险",ch:50,ck:"luck",ok:"断剑入手冰凉，剑柄刻着『青冥』二字。虽是残器，锋芒犹在！",fx:{i:"青冥断剑",c:5},fail:"山中起了雾，你绕了三天才出来，鞋都磨穿了。",ffx:{h:-15}},
  {t:"告知猎户李叔",hint:"人情",ch:85,ok:"李叔带人进山，抬回一头受伤的灵鹿，鹿角卖了好价钱，分了你一份。",fx:{s:30,rel:["猎户李叔",10]},fail:"什么也没找到，李叔笑你眼花。",ffx:{}}]),
 E("wild","妖兽袭击","腥风扑面！一头铁背妖狼从灌木中扑出，眼中泛着血光。",[
- {t:"正面迎战",hint:"战斗判定",cb:{name:"铁背妖狼",power:35,lootS:45,lootI:"妖丹"},ok:"你与妖狼缠斗半炷香，终于将其斩杀，剖出一枚温热的妖丹。",fail:"妖狼一爪撕开你的护体灵光，你拼死才逃脱。"},
+ {t:"正面迎战",hint:"回合战斗",cb:{name:"铁背妖狼",power:35,lootS:45,lootI:"妖丹"},ok:"你与妖狼缠斗半炷香，终于将其斩杀，剖出一枚温热的妖丹。",fail:"妖狼一爪撕开你的护体灵光，你拼死才逃脱。"},
  {t:"转身逃跑",hint:"根骨判定",ch:60,ck:"root",ok:"你施展轻身术狂奔，妖狼追了二里地，悻悻退去。",fx:{c:2},fail:"妖狼咬住你的小腿，你滚下山坡才甩脱它。",ffx:{h:-28}},
  {t:"丢出干粮引开",hint:"气运判定",ch:55,ck:"luck",ok:"妖狼被肉干引开，你趁机溜走，还顺手采了株灵草。",fx:{i:"灵草"},fail:"妖狼看都不看干粮，直扑而来！",ffx:{h:-20}}]),
 E("wild","采药遇险","崖壁上生着一株百年黄精，价值不菲，只是崖下云雾翻涌，深不见底。",[
@@ -1122,7 +1262,7 @@ E("wild","古洞府现世","山体滑坡后露出一个洞口，石门上刻着�
  {t:"入洞探索",hint:"机缘暗骰 · 大凶险",ch:45,ck:"fate",ok:"洞中一具坐化枯骨，身前摆着玉简与法器。你恭敬三拜，取走了传承。",fx:{s:150,i:"青冥剑诀残篇",c:15},fail:"残存禁制骤然激发，一道金光洞穿你的肩膀！",ffx:{h:-45}},
  {t:"在洞口打坐感悟",hint:"悟性判定",ch:70,ck:"wis",ok:"洞口灵气浓郁，你打坐三日，修为精进。",fx:{c:18},fail:"灵气紊乱，冲得你经脉生疼。",ffx:{h:-10,c:5}}]),
 E("wild","拦路打劫","三个散修拦住去路，为首的嘿嘿一笑：『道友，借储物袋一观。』",[
- {t:"拔剑迎战",hint:"战斗判定",cb:{name:"劫道三散修",power:60,lootS:120,lootI:"聚气散"},ok:"你以一敌三，剑光如雪，三人丢下储物袋落荒而逃。",fail:"双拳难敌四手，你被打得吐血，储物袋也被抢走大半。"},
+ {t:"拔剑迎战",hint:"回合战斗",cb:{name:"劫道三散修",power:60,lootS:120,lootI:"聚气散"},ok:"你以一敌三，剑光如雪，三人丢下储物袋落荒而逃。",fail:"双拳难敌四手，你被打得吐血，储物袋也被抢走大半。"},
  {t:"交出部分灵石",hint:"破财消灾",ch:90,ok:"你丢出灵石，趁他们哄抢时遁走。留得青山在。",fx:{s:-50},fail:"他们贪得无厌，拿了灵石还要动手！",ffx:{s:-80,h:-25}},
  {t:"虚张声势",hint:"心性判定",ch:50,ck:"mind",ok:"你负手而立，淡淡道：『家师结丹真人，就在十里外。』三人面面相觑，退了。",fx:{rep:3},fail:"为首的冷笑：『结丹真人的弟子，会走这条道？』",ffx:{h:-20,s:-40}}]),
 E("wild","灵泉洗髓","山涧深处一汪灵泉，泉水泛着淡淡灵光，饮之通体舒泰。",[
@@ -1155,15 +1295,15 @@ E("market","药铺招工","坊市药铺招炼丹学徒，管吃住，还能偷�
 E("sect","杂役排挤","几个杂役师兄堵住你：『新来的，这个月的灵石份例，孝敬一下？』",[
  {t:"据理力争",hint:"心性判定",ch:55,ck:"mind",ok:"你搬出门规，他们悻悻退去。杂役圈子里，你立住了。",fx:{rep:4},fail:"他们把你揍了一顿，抢走了份例。",ffx:{h:-20,s:-20}},
  {t:"忍气吞声",hint:"卧薪尝胆",ch:100,ok:"你交出灵石，低头走开。韩信受胯下之辱——你记下了这几张脸。",fx:{s:-20,c:4}},
- {t:"拳头说话",hint:"战斗判定",cb:{name:"杂役师兄三人",power:30,lootS:40},ok:"粗浅拳法竟被你练出了门道，三人抱头鼠窜。",fail:"你被按在地上摩擦，鼻青脸肿。"}]),
+ {t:"拳头说话",hint:"回合战斗",cb:{name:"杂役师兄三人",power:30,lootS:40},ok:"粗浅拳法竟被你练出了门道，三人抱头鼠窜。",fail:"你被按在地上摩擦，鼻青脸肿。"}]),
 E("sect","长老讲道","传功殿长老开讲《引气要诀》，杂役只能在殿外听个大概。",[
  {t:"偷听讲道",hint:"悟性判定",ch:60,ck:"wis",ok:"长老一句话点醒梦中人，你卡了许久的瓶颈松动了！",fx:{c:22},fail:"你听得云里雾里，还被巡查弟子抓个正着，罚扫山门。",ffx:{h:-5}},
  {t:"在殿外打坐",hint:"稳妥",ch:100,ok:"殿外灵气也比别处浓，你打坐半日，颇有进益。",fx:{c:10}}]),
 E("sect","门派大比","三年一度的门派大比开场，胜者可得丹药与内门资格。",[
- {t:"报名参赛",hint:"战斗判定",cb:{name:"大比对手（同阶精英）",power:55,lootS:100,lootI:"黄龙丹"},ok:"你连战连捷，杀入前十！长老席上有人记下了你的名字。",fail:"第一轮就遇上硬茬，你被一掌拍下擂台。"},
+ {t:"报名参赛",hint:"回合战斗",cb:{name:"大比对手（同阶精英）",power:55,lootS:100,lootI:"黄龙丹"},ok:"你连战连捷，杀入前十！长老席上有人记下了你的名字。",fail:"第一轮就遇上硬茬，你被一掌拍下擂台。"},
  {t:"观摩学习",hint:"悟性判定",ch:70,ck:"wis",ok:"你把胜者的招式在心里演练了百遍，受益匪浅。",fx:{c:12},fail:"看得眼花缭乱，只记住个热闹。",ffx:{c:3}}]),
 E("sect","任务榜刷新","任务榜上贴出新委托：猎杀妖兽、护送灵药、探查矿洞，奖励丰厚。",[
- {t:"接猎妖任务",hint:"战斗判定",cb:{name:"任务妖兽",power:48,lootS:140,lootI:"妖丹"},ok:"你提着妖兽头颅回来交差，贡献点与灵石双丰收。",fail:"妖兽比情报里强得多，你重伤逃回。"},
+ {t:"接猎妖任务",hint:"回合战斗",cb:{name:"任务妖兽",power:48,lootS:140,lootI:"妖丹"},ok:"你提着妖兽头颅回来交差，贡献点与灵石双丰收。",fail:"妖兽比情报里强得多，你重伤逃回。"},
  {t:"接护送任务",hint:"气运判定",ch:65,ck:"luck",ok:"一路平安，灵药送达，药铺掌柜多给了赏钱。",fx:{s:90,contrib:10},fail:"半路遇劫，灵药丢了大半，赔偿让你肉疼。",ffx:{s:-60}}]),
 E("sect","内门招考","内门招考开启，三灵根以上可入内门，四灵根只配杂役——规矩森严。",[
  {t:"参加招考",hint:"灵根与实力",ch:55,ck:"root",ok:"考官看了你的表现，破例点头。你换上内门弟子的青衫，腰杆都直了。",fx:{rep:10,contrib:20,c:10},fail:"考官扫了一眼灵根，淡淡道：『回去吧。』那眼神，你记一辈子。",ffx:{c:4}}]),
@@ -1218,7 +1358,7 @@ E("village","古井灵气","村中古井忽然水质甘甜，喝了强身健体�
  {t:"装水去坊市卖",hint:"稳妥赚钱",ch:100,ok:"『灵泉水』在坊市卖了个好价钱，散修们抢着要。",fx:{s:45}}]),
 E("village","正魔交战波及","正魔两道在邻县开战，溃兵与魔修流窜到村子附近，村民连夜收拾包袱准备逃难。",[
  {t:"护送村民撤离",hint:"根骨判定",ch:60,ck:"root",ok:"你断后护送全村撤入深山，与追兵周旋一夜，天亮时衣衫尽湿，人却一个没少。",fx:{rep:14,c:6},fail:"追兵太快，你被魔修一掌震伤，村民也走散了大半。",ffx:{h:-35,rep:-4}},
- {t:"迎战流窜魔修",hint:"战斗判定",cb:{name:"流窜魔修",power:48,lootS:90,lootI:"低阶符箓",lootRep:8},ok:"你剑光一闪，魔修授首。村民围上来，第一次觉得『仙师』二字有了分量。",fail:"魔修功法诡异，你中了阴招，拼死才护着村民退走。"},
+ {t:"迎战流窜魔修",hint:"回合战斗",cb:{name:"流窜魔修",power:48,lootS:90,lootI:"低阶符箓",lootRep:8},ok:"你剑光一闪，魔修授首。村民围上来，第一次觉得『仙师』二字有了分量。",fail:"魔修功法诡异，你中了阴招，拼死才护着村民退走。"},
  {t:"独自遁走",hint:"明哲保身",ch:100,ok:"你御风离去，身后火光冲天。修仙界的战争，低阶修士连炮灰都算不上。",fx:{c:5}}],{minTier:1}),
 E("wild","妖兽渡劫","远山雷云汇聚，一头雷鹰在劫雷中哀鸣，羽毛焦黑——妖兽渡劫，九死一生。",[
  {t:"远观感悟天劫",hint:"悟性判定",ch:60,ck:"wis",ok:"劫雷的韵律刻进你识海。将来你渡劫时，这一幕或许能救命。",fx:{c:16},fail:"雷光刺目，你神识受创，头痛了半月。",ffx:{h:-15}},
@@ -1229,7 +1369,7 @@ E("wild","上古战场","荒原上白骨累累，是上古修士大战的遗迹�
  {t:"超度亡魂",hint:"心性判定",ch:65,ck:"mind",ok:"你诵经三日，怨气渐散。最后一夜，漫天光点升起，像一场无声的告别。道心澄澈。",fx:{c:18,rep:6},fail:"怨气太重，你诵经到一半喷出血来。",ffx:{h:-20}},
  {t:"绕道而行",hint:"稳妥",ch:100,ok:"你远远绕开。死人的便宜，不是那么好占的。",fx:{c:3}}]),
 E("wild","被追杀的修士","一个浑身是血的修士踉跄逃来，身后追兵的遁光越来越近。他扑通跪下：『道友救命！』",[
- {t:"出手相救",hint:"战斗判定",cb:{name:"追杀者",power:55,lootS:110,lootRep:8},ok:"你击退追兵。被救的修士千恩万谢，留下丹药与一个人情。",fail:"追兵人多势众，你与他双双重伤，滚下山涧才逃脱。"},
+ {t:"出手相救",hint:"回合战斗",cb:{name:"追杀者",power:55,lootS:110,lootRep:8},ok:"你击退追兵。被救的修士千恩万谢，留下丹药与一个人情。",fail:"追兵人多势众，你与他双双重伤，滚下山涧才逃脱。"},
  {t:"袖手旁观",hint:"因果太重",ch:100,ok:"你隐入林中。惨叫声很快停了。修仙界每天都在死人，你救不过来。",fx:{c:4}},
  {t:"趁火打劫",hint:"魔道行径",ch:70,ck:"luck",ok:"你夺走他的储物袋扬长而去。灵石不少，只是夜里总梦见那双眼睛。",fx:{s:160,demon:8},fail:"他临死反扑，咬下你一块肉，储物袋也掉进深涧。",ffx:{h:-25,demon:4}}]),
 E("wild","迷雾峡谷幻阵","峡谷中雾气不散，隐约有灵药香气。传闻谷中有上古幻阵，进去的人十不存一。",[
@@ -1238,7 +1378,7 @@ E("wild","迷雾峡谷幻阵","峡谷中雾气不散，隐约有灵药香气。�
  {t:"记下位置退走",hint:"稳妥",ch:100,ok:"你刻下记号。等神识再强些，再来会会这幻阵。",fx:{c:4}}],{minTier:1}),
 E("wild","血禁之地开启","血禁之地五年一开，七派弟子与散修蜂拥而入，里面有筑基丹主药血灵草，也有人命如草芥。",[
  {t:"入内采血灵草",hint:"机缘暗骰 · 大凶险",ch:48,ck:"fate",ok:"你避开几波厮杀，采到两株血灵草，在禁制关闭前冲了出来。",fx:{i:"血灵草",iq:2,c:8},fail:"你被两名弟子联手围攻，重伤逃出，血灵草的影子都没见着。",ffx:{h:-42}},
- {t:"猎杀夺宝",hint:"战斗判定 · 魔道行径",cb:{name:"血禁之地夺宝者",power:62,lootS:220,lootI:"血灵草"},ok:"你伏击得手，储物袋到手。血禁之地里，没有对错，只有生死。",fail:"对方早有埋伏，你中了陷阱，拼死才逃出禁地。"},
+ {t:"猎杀夺宝",hint:"回合战斗 · 魔道行径",cb:{name:"血禁之地夺宝者",power:62,lootS:220,lootI:"血灵草"},ok:"你伏击得手，储物袋到手。血禁之地里，没有对错，只有生死。",fail:"对方早有埋伏，你中了陷阱，拼死才逃出禁地。"},
  {t:"在外围捡漏",hint:"气运判定",ch:60,ck:"luck",ok:"你在外围捡到几个死者的储物袋，小发一笔。",fx:{s:90},fail:"什么也没捡到，还被巡逻弟子盘问半天。",ffx:{c:2}}],{minTier:1,maxTier:2}),
 E("wild","天雷峡","峡谷中雷声不绝，是上古雷劫的残留。雷击木与雷属性材料遍地，筑基修士常来淬体。",[
  {t:"引雷淬体",hint:"根骨判定 · 凶险",ch:55,ck:"root",ok:"雷弧游走全身，经脉被拓宽淬炼，肉身强度大增。",fx:{c:22,h:-10,root:0},fail:"一道粗雷劈下，你浑身焦黑，躺了半月。",ffx:{h:-45}},
@@ -1249,7 +1389,7 @@ E("wild","陨魔谷魔气","陨魔谷上空魔气翻涌，上古魔修遗宝的�
  {t:"远观退走",hint:"命比宝贵",ch:100,ok:"你远远看了一眼翻涌的魔气，转身离去。有些地方，结丹也只是炮灰。",fx:{c:5}}],{minTier:3}),
 E("wild","灵药园守护兽","山谷灵药园里灵草成片，一头铁背猿守在园口，正龇牙咧嘴地看着你。",[
  {t:"以丹药换灵草",hint:"需【聚气散】",needItem:"聚气散",ch:75,ok:"铁背猿嗅了嗅丹药，一口吞下，侧身让开一条路。你采了满满一袋灵草。",fx:{i:"灵草",iq:4},fail:"它吞了丹药却翻脸不认，追得你满山跑。",ffx:{h:-22}},
- {t:"硬拼守护兽",hint:"战斗判定",cb:{name:"铁背猿",power:52,lootS:40,lootI:"灵草"},ok:"你击退铁背猿，灵药园任你采摘。",fail:"铁背猿力大无穷，一巴掌把你拍飞出山谷。"},
+ {t:"硬拼守护兽",hint:"回合战斗",cb:{name:"铁背猿",power:52,lootS:40,lootI:"灵草"},ok:"你击退铁背猿，灵药园任你采摘。",fail:"铁背猿力大无穷，一巴掌把你拍飞出山谷。"},
  {t:"智取绕后",hint:"悟性判定",ch:55,ck:"wis",ok:"你声东击西，从后山崖壁垂索而下，采了灵草全身而退。",fx:{i:"灵草",iq:3},fail:"崖壁松动，你连人带石滚下山去，惊动了铁背猿。",ffx:{h:-30}}]),
 E("wild","噬金虫群","前方传来令人牙酸的啃噬声——是噬金虫群！所过之处，法器灵草无一幸免，连修士都啃。",[
  {t:"转身狂逃",hint:"根骨判定 · 大凶险",ch:58,ck:"root",ok:"你遁光全开，虫群追了十里才散。回头看，刚才站的地方只剩一片白地。",fx:{c:4},fail:"虫群扑上你的护体灵光，啃得滋滋作响，你跳进河里才保住命。",ffx:{h:-45}},
@@ -1259,7 +1399,7 @@ E("market","赌石","坊市新开赌石摊，60灵石一刀，传说有人切出
  {t:"下场赌一把",hint:"气运判定 · 需60灵石",cost:60,ch:42,ck:"luck",ok:"咔嚓一刀，石中寒光四射——天外陨铁！摊主脸都绿了，围观修士啧啧称奇。",fx:{i:"天外陨铁",rep:3},fail:"一刀下去，里面全是石粉。60灵石打了水漂，摊主笑眯眯地说下次再来。",ffx:{}},
  {t:"看别人切",hint:"长见识",ch:100,ok:"你看了一下午，切涨的少，切垮的多。赌石赌石，十赌九输。",fx:{c:3}}]),
 E("market","悬赏榜通缉魔修","坊市悬赏榜贴出通缉：魔修『血手』屠了三个散修，赏金丰厚，生死不论。",[
- {t:"接榜追杀",hint:"战斗判定 · 凶险",cb:{name:"魔修血手",power:66,lootS:320,lootRep:12},ok:"你追踪三日，在黑风岭将其斩杀，提头领赏，坊市里你的名号传开了。",fail:"血手功法阴毒，你中了血毒，逃回来时只剩半条命。"},
+ {t:"接榜追杀",hint:"回合战斗 · 凶险",cb:{name:"魔修血手",power:66,lootS:320,lootRep:12},ok:"你追踪三日，在黑风岭将其斩杀，提头领赏，坊市里你的名号传开了。",fail:"血手功法阴毒，你中了血毒，逃回来时只剩半条命。"},
  {t:"提供线索领赏",hint:"气运判定",ch:55,ck:"luck",ok:"你恰好见过血手的行踪，线索卖了个好价钱。",fx:{s:80,rep:4},fail:"线索是假的，你被悬赏堂的人轰了出来。",ffx:{rep:-2}},
  {t:"不趟浑水",hint:"稳妥",ch:100,ok:"你看完悬赏，转身去买丹药。魔修的命值钱，自己的命更值钱。",fx:{c:3}}]),
 E("market","炼器大师定制","坊市炼器大师欧冶子开炉定制法器，180灵石一把精铁剑，品质看手艺也看运气。",[
@@ -1294,14 +1434,14 @@ E("sect","丹房炸炉","丹房轰然巨响，火光冲天，一名炼丹弟子�
  {t:"抢救丹药",hint:"气运判定",ch:55,ck:"luck",ok:"你抢出几瓶完好的黄龙丹，丹房长老拍拍你的肩。",fx:{i:"黄龙丹",iq:2,contrib:10},fail:"丹药在你怀里二次爆炸，炸得你灰头土脸。",ffx:{h:-28}},
  {t:"远处观望",hint:"明哲保身",ch:100,ok:"你站在远处看着火光。不是不想救，是真的怕死。",fx:{c:3}}]),
 E("sect","正魔大战征召","正魔大战爆发，宗门征召筑基以上弟子上前线。名单贴出来了，有你的名字。",[
- {t:"奔赴前线",hint:"战斗判定 · 大凶险",cb:{name:"魔道筑基修士",power:115,lootS:420,lootRep:15,lootContrib:40},ok:"战场上你斩杀魔修，立下战功，宗门上下刮目相看。",fail:"战场绞肉机名不虚传，你重伤被抬下火线，捡回一条命。"},
+ {t:"奔赴前线",hint:"回合战斗 · 大凶险",cb:{name:"魔道筑基修士",power:115,lootS:420,lootRep:15,lootContrib:40},ok:"战场上你斩杀魔修，立下战功，宗门上下刮目相看。",fail:"战场绞肉机名不虚传，你重伤被抬下火线，捡回一条命。"},
  {t:"留守后勤炼丹",hint:"悟性判定",ch:65,ck:"wis",ok:"你日夜炼丹供应前线，丹道熟练大进，贡献点也不少。",fx:{alchemy:4,contrib:35},fail:"连炸三炉，执事长老把你赶出了丹房。",ffx:{h:-18,contrib:-10}},
  {t:"称病躲避",hint:"心性判定",ch:55,ck:"mind",ok:"你装病躲过征召。只是同门看你的眼神，渐渐变了。",fx:{c:10,rep:-8},fail:"执法弟子识破装病，罚你去前线当炮灰，你连夜逃回宗门。",ffx:{h:-25,rep:-12}}],{minTier:2}),
 E("cave","梦中传道","闭关中你做了一个梦：白须老者在云端讲道，字字珠玑。醒来时，梦中内容还记得大半。",[
  {t:"默记梦中功法",hint:"悟性判定",ch:52,ck:"wis",ok:"你把梦中口诀默写下来，竟是一篇完整的修炼心得，修为大进。",fx:{c:26,i:"青冥剑诀残篇"},fail:"梦中内容如指间沙，醒来只记得一句『道可道』。",ffx:{c:6}},
  {t:"当作心魔斩断",hint:"心性判定",ch:65,ck:"mind",ok:"你默念清心诀，梦境消散，道心反而更坚。",fx:{c:14},fail:"越想斩断记得越清，你纠结了半月。",ffx:{c:4}}]),
 E("cave","仇家上门","闭关正酣，洞府外传来冷笑：『躲了这么久，该算账了！』是昔日的仇家找上门来。",[
- {t:"出关迎战",hint:"战斗判定",cb:{name:"寻仇仇家",power:58,lootS:160,lootRep:5},ok:"你破关而出，剑光如雪，仇家授首。因果了结，道心通明。",fail:"仇家有备而来，你被打得吐血，靠洞府禁制才保住命。"},
+ {t:"出关迎战",hint:"回合战斗",cb:{name:"寻仇仇家",power:58,lootS:160,lootRep:5},ok:"你破关而出，剑光如雪，仇家授首。因果了结，道心通明。",fail:"仇家有备而来，你被打得吐血，靠洞府禁制才保住命。"},
  {t:"以阵法拖延",hint:"悟性判定",ch:58,ck:"wis",ok:"你激活洞府禁制，与他周旋三日，他法力耗尽悻悻退走。你在阵中反而悟了些东西。",fx:{c:16},fail:"禁制被强行攻破，你仓皇遁走，洞府里的家当丢了大半。",ffx:{h:-30,s:-80}},
  {t:"遁走避祸",hint:"气运判定",ch:60,ck:"luck",ok:"你从后山密道溜走，仇家扑了个空。留得青山在。",fx:{c:5},fail:"密道出口正撞上他的同伙，你挨了一掌才逃脱。",ffx:{h:-28}}]),
 E("cave","经脉暗伤","修炼时经脉忽然刺痛，是早年战斗留下的暗伤发作了，再拖下去恐伤根基。",[
@@ -1341,7 +1481,7 @@ E("wild","灵鹿踪迹","雪地上有一串梅花状的蹄印，泛着淡淡灵�
  {t:"循迹追踪",hint:"根骨判定",ch:60,ck:"root",ok:"灵鹿引你到一处灵草坡，回头看了你一眼，消失在雾里。你采了满篓灵草。",fx:{i:"灵草",iq:3,c:8},fail:"蹄印在悬崖边断了，你险些失足。",ffx:{h:-20}},
  {t:"设伏守候",hint:"气运判定",ch:55,ck:"luck",ok:"灵鹿夜里来饮水，鹿角上挂着一枚玉佩——不知是哪位修士遗落的。",fx:{i:"护身玉佩"},fail:"守了一夜，只喂了蚊子。",ffx:{h:-8}}],{origin:"hunter"}),
 E("wild","山中兽王","老猎户们说，山里新来了一头兽王，猎户进山十去九空。父亲把猎弓递给你。",[
- {t:"进山会会兽王",hint:"战斗判定",cb:{name:"山中兽王",power:42,lootS:120,lootI:"妖丹"},ok:"你凭猎手的耐心与箭术磨死了兽王，剖出妖丹。村里摆了流水席。",fail:"兽王比传闻更凶，你滚下山坡才保住命。"},
+ {t:"进山会会兽王",hint:"回合战斗",cb:{name:"山中兽王",power:42,lootS:120,lootI:"妖丹"},ok:"你凭猎手的耐心与箭术磨死了兽王，剖出妖丹。村里摆了流水席。",fail:"兽王比传闻更凶，你滚下山坡才保住命。"},
  {t:"劝父亲封山",hint:"心性判定",ch:65,ck:"mind",ok:"父亲听了你的，封山三月，兽王自己迁走了。",fx:{rep:6,c:6},fail:"父亲不听，独自进山，带伤回来。",ffx:{rel:["猎户父亲",-5]}}],{origin:"hunter"}),
 E("wild","人形灵草","祖母挖到的那株发光灵草，根须如人形，药铺掌柜闻讯上门，出价三百灵石。",[
  {t:"卖给药铺",hint:"稳妥",ch:100,ok:"三百灵石落袋。祖母说：『钱是死的，人是活的。』",fx:{s:300},fail:"",ffx:{}},
@@ -1354,7 +1494,7 @@ E("market","黑棺夜话","押镖途中，黑棺里传出指甲刮木板的声�
  {t:"贴符镇压，继续赶路",hint:"稳妥",ch:80,ok:"你按江湖规矩贴了镇尸符，一路无话，准时交镖，雇主多付了赏钱。",fx:{s:120,rep:4},fail:"夜里棺材自己翻了个身，伙计跑了两个。",ffx:{s:-40}}],{origin:"escort"}),
 E("wild","黑风岭劫镖","黑风岭上，劫匪拦路，为首的竟是昔日镖局的叛徒，认得你。",[
  {t:"亮镖旗，讲规矩",hint:"心性判定",ch:60,ck:"mind",ok:"对方念旧情，放行了，还提醒你：『最近有修士在打听镖局的货。』",fx:{c:8,rep:4},fail:"规矩讲不通，只能动手，你带伤突围。",ffx:{h:-30,s:-60}},
- {t:"直接动手",hint:"战斗判定",cb:{name:"劫镖叛徒",power:38,lootS:150,lootI:"低阶符箓"},ok:"你擒下叛徒，押回镖局，父亲亲自为你摆酒。",fail:"对方人多势众，你弃货保命。",ffx:{}}],{origin:"escort"}),
+ {t:"直接动手",hint:"回合战斗",cb:{name:"劫镖叛徒",power:38,lootS:150,lootI:"低阶符箓"},ok:"你擒下叛徒，押回镖局，父亲亲自为你摆酒。",fail:"对方人多势众，你弃货保命。",ffx:{}}],{origin:"escort"}),
 E("market","国师测灵","皇家猎场测灵大典，国师的目光在你身上停留了许久，意味深长。",[
  {t:"上前测灵",hint:"灵根决定待遇",ch:100,ok:"测灵石亮起，国师微微颔首，赐下一瓶丹药。宗室子弟看你的眼神都变了。",fx:{i:"聚气散",rep:8,c:8},fail:"",ffx:{}},
  {t:"藏拙退避",hint:"心性判定",ch:70,ck:"mind",ok:"你混在人群里避开锋芒。皇室之中，木秀于林不是好事。",fx:{c:6},fail:"国师还是点名叫了你，你硬着头皮上前。",ffx:{c:4}}],{origin:"royal"}),
@@ -1374,7 +1514,7 @@ E("market","修士订剑","一位散修上门订剑，出手就是五十灵石�
  {t:"接单锻造",hint:"悟性判定",ch:60,ck:"wis",ok:"剑成，散修大喜，付清尾款，还指点了你两招剑法。",fx:{s:160,c:10},fail:"剑身有瑕，散修翻脸，你赔了定金。",ffx:{s:-60}},
  {t:"婉拒",hint:"稳妥",ch:100,ok:"你摇头：修士的活，不好接。师父点头称是。",fx:{c:5}}],{origin:"smith"}),
 E("wild","师兄追杀","昔日师兄带人堵在乱葬岗外：『叛徒，师父要你的命，也要你身上的令牌。』",[
- {t:"死战突围",hint:"战斗判定",cb:{name:"魔道师兄",power:45,lootS:140,lootI:"魔焰诀残篇"},ok:"你拼死反杀，夺下他怀里的魔焰诀残篇。血债，先还一笔。",fail:"你重伤遁走，令牌险些被夺。"},
+ {t:"死战突围",hint:"回合战斗",cb:{name:"魔道师兄",power:45,lootS:140,lootI:"魔焰诀残篇"},ok:"你拼死反杀，夺下他怀里的魔焰诀残篇。血债，先还一笔。",fail:"你重伤遁走，令牌险些被夺。"},
  {t:"诈降偷袭",hint:"机缘暗骰 · 凶险",ch:50,ck:"fate",ok:"你假意交出令牌，袖中短刃暴起，师兄捂着喉咙倒下。",fx:{s:100,demon:5,c:10},fail:"师兄早有防备，一掌震碎你的护体灵光。",ffx:{h:-40}}],{origin:"demonout"}),
 E("village","正道盘查","镇上来了正道修士盘查魔道余孽，你的血煞令牌在怀里发烫。",[
  {t:"藏起令牌，装作凡人",hint:"心性判定",ch:60,ck:"mind",ok:"你屏息敛气，修士扫了一眼便放行。冷汗湿透后背。",fx:{c:8},fail:"令牌气息泄露，你被追出三条街才甩脱。",ffx:{h:-20,s:-50}},
@@ -1408,7 +1548,7 @@ E("fate","九曲灵参现世","山谷霞光冲天，一株九曲灵参成熟了�
 E("fate","魔道圣女招揽","月下，一名红衣女子拦住去路，媚眼如丝：『道友资质不凡，何不入我合欢宗？功法、丹药、美人，应有尽有。』",[
  {t:"接受招揽入魔道",hint:"魔道行径 · 速成",ch:85,ok:"你接过魔道令牌与《魔焰诀》残篇。从此正道是路人，魔道是坦途——代价，日后再说。",fx:{s:420,i:"魔焰诀残篇",demon:25,c:15},fail:"圣女咯咯一笑：『逗你玩的。』化作红雾消失，储物袋却轻了。",ffx:{s:-90,demon:5}},
  {t:"虚与委蛇套情报",hint:"心性判定",ch:52,ck:"mind",ok:"你假意心动，套出魔道几处据点位置，转手卖给正道悬赏堂。",fx:{s:260,rep:8,demon:3},fail:"圣女早看穿了你，一掌震得你吐血：『小滑头。』",ffx:{h:-36}},
- {t:"义正辞严拒绝",hint:"战斗判定",cb:{name:"魔道圣女（分身）",power:72,lootS:200,lootRep:14},ok:"你拔剑相向，竟斩了她一道分身。圣女真身在远处冷笑：『有意思，后会有期。』",fail:"圣女媚术无双，你神魂颠倒，醒来时躺在荒野，储物袋空了。"} ],{minTier:1}),
+ {t:"义正辞严拒绝",hint:"回合战斗",cb:{name:"魔道圣女（分身）",power:72,lootS:200,lootRep:14},ok:"你拔剑相向，竟斩了她一道分身。圣女真身在远处冷笑：『有意思，后会有期。』",fail:"圣女媚术无双，你神魂颠倒，醒来时躺在荒野，储物袋空了。"} ],{minTier:1}),
 E("fate","妖王报恩","一头化形妖王拦住你，却没有动手：『百年前你救过我的子嗣，今日特来报恩。』它摊开掌心，灵光四溢。",[
  {t:"接受谢礼",hint:"大机缘",ch:90,ok:"妖王赠你一株千年灵药与大批灵石，化作狂风离去。善有善报，诚不我欺。",fx:{i:"千年灵药",s:260},fail:"妖王嫌你贪心，只留下一株灵草便走了。",ffx:{i:"灵草",iq:2}},
  {t:"请它护道",hint:"心性判定",ch:55,ck:"mind",ok:"妖王沉吟片刻，唤来一只火鸦：『让它跟着你吧。』火鸦落在你肩头，亲昵地蹭了蹭。",fx:{pet:"火鸦",rep:6},fail:"妖王摇头：『妖族不涉人族因果。』留下一株灵药离去。",ffx:{i:"灵草",iq:2}},
@@ -1560,9 +1700,9 @@ function drawFateCards(){
   return out;
 }
 var SPECS=[
- {id:"sword",name:"剑修",desc:"战力+15%，临阵谋略更利落。一剑破万法。"},
+ {id:"sword",name:"剑修",desc:"战力+15%，回合战斗攻击更利落。一剑破万法。"},
  {id:"alchemy",name:"丹修",desc:"炼丹成功率+10%，丹道成长快。丹药即是修为。"},
- {id:"array",name:"阵修",desc:"布阵战术胜算大增，闭关更稳。阵纹里藏着大道。"},
+ {id:"array",name:"阵修",desc:"回合战斗中防御更稳，闭关更稳。阵纹里藏着大道。"},
  {id:"body",name:"体修",desc:"气血恢复翻倍，根骨判定占优。肉身成圣。"},
  {id:"beast",name:"御兽",desc:"灵宠收益与战力加成提升。万兽听令。"},
  {id:"demon",name:"魔修",desc:"修炼+15%，但魔名渐长。速成，代价自付。"},
@@ -1711,7 +1851,7 @@ function genProcEvent(cat){
     fail:"你刚伸手，禁制（或机关）骤然发动，震得你气血翻涌。",
     ffx:{h:-20}},
    twist===0?
-   {t:"迎战"+foe,hint:"战斗判定",cb:{name:foe,power:Math.round(30+rng()*26),lootS:stones+30,lootI:item},
+   {t:"迎战"+foe,hint:"回合战斗",cb:{name:foe,power:Math.round(30+rng()*26),lootS:stones+30,lootI:item},
     ok:"你击退"+foe+"，"+npcName+"看得目瞪口呆，连连拱手。战利品归你。",
     fail:foe+"太凶，你护着"+npcName+"狼狈退走，身上挂了彩。"}:
    {t:"不动声色，记下此地日后再来",hint:"稳妥",ch:100,
@@ -1900,6 +2040,7 @@ function ensureDefaults(g){
   if(g.clockHour===undefined)g.clockHour=8;
   g.dayCount=g.dayCount||0;g.deadNpcs=g.deadNpcs||[];g.kills=g.kills||0;
   if(g.hudVer!==2){g.hudVer=2;g._hudMigrated=1}
+  g.battleVer=1; /* 回合制战斗（旧存档自动兼容，无需迁移） */
   return g;
 }
 
@@ -2008,10 +2149,10 @@ var NPC_ARCS={
     {t:"跪地拜师",hint:"心性判定",ch:75,ck:"mind",ok:"你三叩首。顾长青哼了一声，丢来一枚剑意玉简：『先把这个看懂。』",fx:{i:"剑意玉简",rel:["顾长青",35,"师父"]},fail:"你犹豫了一瞬，他转身就走。你追了三里地，他才勉强停下：『罢了，记名弟子吧。』",ffx:{rel:["顾长青",15,"记名师父"]}},
     {t:"先问他能教什么",hint:"悟性判定",ch:60,ck:"wis",ok:"顾长青哈哈大笑：『有意思，不见兔子不撒鹰。』他随手一剑削平山石，你当场拜师。",fx:{c:12,rel:["顾长青",30,"师父"]},fail:"他脸色一沉：『老夫的剑，不教讨价还价的人。』拂袖而去，你追了半日才把人哄回来。",ffx:{h:-8,rel:["顾长青",12,"记名师父"]}}]},
   {title:"师命下山",req:1,text:"顾长青丢来一封信：『去黑风岭，替老夫取回当年遗落的酒葫芦。记住，葫芦在，人在。』黑风岭妖兽横行。",choices:[
-    {t:"入岭寻葫芦",hint:"战斗判定",cb:{name:"黑风岭妖兽",power:42,lootS:60,lootI:"黄龙丹"},ok:"你浴血寻回酒葫芦。顾长青拔开塞子闻了闻，难得露出笑意：『不错，没给老夫丢人。』",fail:"妖兽太强，你重伤逃回，葫芦没取成。顾长青沉默半晌，亲自下山把你背了回来。"},
+    {t:"入岭寻葫芦",hint:"回合战斗",cb:{name:"黑风岭妖兽",power:42,lootS:60,lootI:"黄龙丹"},ok:"你浴血寻回酒葫芦。顾长青拔开塞子闻了闻，难得露出笑意：『不错，没给老夫丢人。』",fail:"妖兽太强，你重伤逃回，葫芦没取成。顾长青沉默半晌，亲自下山把你背了回来。"},
     {t:"智取葫芦",hint:"悟性判定",ch:58,ck:"wis",ok:"你设陷阱引开妖兽，悄悄取回葫芦。顾长青挑眉：『脑子比剑好使，也行。』",fx:{c:14,rel:["顾长青",18,"师父"]},fail:"陷阱被妖兽识破，你被追得满山跑，葫芦也没拿到。",ffx:{h:-26,rel:["顾长青",5,"师父"]}}]},
   {title:"师父的仇家",req:2,text:"仇家找上门来，指名要顾长青的命。师父旧伤未愈，拄剑站在洞口，低声道：『徒弟，这次怕是要连累你了。』",choices:[
-    {t:"与师父并肩迎战",hint:"战斗判定 · Boss",cb:{name:"师父的仇家",power:78,lootS:260,lootRep:10},ok:"师徒联手，剑光如虹，仇家授首。顾长青拍着你的肩，半天说不出话。",fail:"仇家太强，师徒双双重伤，靠洞府禁制才保住命。顾长青咳着血笑：『好徒弟。』"},
+    {t:"与师父并肩迎战",hint:"回合战斗 · Boss",cb:{name:"师父的仇家",power:78,lootS:260,lootRep:10},ok:"师徒联手，剑光如虹，仇家授首。顾长青拍着你的肩，半天说不出话。",fail:"仇家太强，师徒双双重伤，靠洞府禁制才保住命。顾长青咳着血笑：『好徒弟。』"},
     {t:"布阵拖延，护师父撤退",hint:"悟性判定",ch:58,ck:"wis",ok:"你以阵法周旋，护着师父遁走。顾长青叹道：『老了，还要徒弟救。』",fx:{c:16,rel:["顾长青",22,"师父"],i:"阵盘"},fail:"阵法被破，你替师父挡了一掌，昏迷三日。醒来时师父守在床边，眼睛通红。",ffx:{h:-38,rel:["顾长青",25,"师父"]}}]},
   {title:"衣钵相传",req:3,text:"顾长青把佩剑横在膝上，望着云海：『老夫大限将至。这身剑法，传给你了。记住，剑是用来护人的，不是用来逞威的。』",choices:[
     {t:"接剑，立誓护道",hint:"心性判定",ch:80,ck:"mind",ok:"你双手接剑。剑身轻鸣，似有灵性。从此，你的剑有了来历，也有了分量。",fx:{i:"青冥断剑",c:26,rel:["顾长青",30,"师父"],wis:1},fail:"你泪流满面，手抖得接不住剑。顾长青叹气，把剑塞进你怀里：『哭什么，老夫还没死呢。』",ffx:{i:"青冥断剑",c:14,rel:["顾长青",20,"师父"]}},
@@ -2022,7 +2163,7 @@ var NPC_ARCS={
     {t:"拱手相让",hint:"人情",ch:90,ok:"你拱手相让。她愣了愣，掰下一半灵草递回来：『一人一半，交个朋友。』",fx:{i:"灵草",rel:["林晚照",25,"故人"]},fail:"你让得太痛快，她反倒起疑：『无事献殷勤？』灵草没分你，话倒是多聊了几句。",ffx:{rel:["林晚照",10,"故人"]}},
     {t:"提议竞价",hint:"气运判定",ch:55,ck:"luck",ok:"竞价到最后，你俩把摊主都逗笑了，摊主半卖半送。她冲你眨眼：『有意思。』",fx:{i:"灵草",s:-10,rel:["林晚照",22,"故人"]},fail:"她出价干脆，你囊中羞涩败下阵来。她抱着灵草扬长而去，留下一句『下次带够灵石』。",ffx:{rel:["林晚照",8,"故人"]}}]},
   {title:"并肩探洞",req:1,text:"林晚照约你探一处古洞府：『五五分账，敢不敢？』她笑得狡黠，洞口阴风阵阵。",choices:[
-    {t:"并肩入洞",hint:"战斗判定",cb:{name:"洞府守护兽",power:50,lootS:150,lootI:"低阶符箓"},ok:"你们背靠背杀出洞府，储物袋装得满满。她抹了把脸上的灰，笑得灿烂：『下次还找你。』",fail:"守护兽太强，你们狼狈逃出。她扶着你，喘着气笑：『命还在，就不亏。』"},
+    {t:"并肩入洞",hint:"回合战斗",cb:{name:"洞府守护兽",power:50,lootS:150,lootI:"低阶符箓"},ok:"你们背靠背杀出洞府，储物袋装得满满。她抹了把脸上的灰，笑得灿烂：『下次还找你。』",fail:"守护兽太强，你们狼狈逃出。她扶着你，喘着气笑：『命还在，就不亏。』"},
     {t:"在洞口布阵接应",hint:"悟性判定",ch:60,ck:"wis",ok:"你布阵接应，她满载而归，分你一半。『有你在，我放心。』这话她说得很轻。",fx:{s:110,c:10,rel:["林晚照",20,"生死之交"]},fail:"阵法出了岔子，她被困洞中半日，出来时头发都焦了，瞪了你一眼。",ffx:{h:-14,rel:["林晚照",6,"故人"]}}]},
   {title:"月下之约",req:2,text:"月下，林晚照望着星河，忽然道：『仙路太长，一个人走，太冷了。你可愿与我结为道侣，共赴长生？』",choices:[
     {t:"结为道侣",hint:"心性判定",ch:78,ck:"mind",ok:"你们在月下立誓，结为道侣。从此修炼有人护法，渡劫有人牵挂——仙路不再孤单。",fx:{rel:["林晚照",45,"道侣"],c:22},fail:"你犹豫太久，她眼中光芒黯淡：『是我唐突了。』转身离去，背影萧索。",ffx:{rel:["林晚照",-5,"故人"],c:5}},
@@ -2033,17 +2174,17 @@ var NPC_ARCS={
  ]},
  rival:{name:"楚无咎",role:"宿敌",intro:"天资卓绝的同辈修士，处处与你争锋，偏偏又惺惺相惜。",steps:[
   {title:"初次交锋",req:0,text:"楚无咎拦住去路，抱剑而立：『听说你最近风头很盛。来，过两招，让我看看你有几斤几两。』",choices:[
-    {t:"拔剑应战",hint:"战斗判定",cb:{name:"楚无咎",power:38,lootS:50},ok:"你险胜一招。楚无咎收剑，盯着你半晌：『好。记住我的名字——楚无咎。下次，我不会输。』",fail:"你败下阵来。楚无咎收剑转身：『不过如此。』这句话，你记了很久。"},
+    {t:"拔剑应战",hint:"回合战斗",cb:{name:"楚无咎",power:38,lootS:50},ok:"你险胜一招。楚无咎收剑，盯着你半晌：『好。记住我的名字——楚无咎。下次，我不会输。』",fail:"你败下阵来。楚无咎收剑转身：『不过如此。』这句话，你记了很久。"},
     {t:"避其锋芒",hint:"心性判定",ch:65,ck:"mind",ok:"你拱手道：『改日再战。』楚无咎挑眉：『有意思，沉得住气。』他让开道路，目光却一直追着你。",fx:{c:10,rel:["楚无咎",10,"宿敌"]},fail:"你退得太急，他嗤笑一声：『胆小鬼。』围观修士哄笑，你攥紧了拳头。",ffx:{rep:-4,rel:["楚无咎",-5,"宿敌"]}}]},
   {title:"秘境夺宝",req:1,text:"秘境深处，宝光冲天，你与楚无咎同时赶到。宝物只有一件，他眯起眼睛：『老规矩？』",choices:[
-    {t:"与他一战定归属",hint:"战斗判定 · Boss",cb:{name:"楚无咎（秘境）",power:64,lootS:200,lootI:"黄龙丹"},ok:"激战半炷香，你抢先夺宝。楚无咎抹去嘴角血迹，竟笑了：『输给你，不冤。』",fail:"他棋高一着，夺宝而去，还留下一瓶丹药：『别死了，我还没赢够。』"},
+    {t:"与他一战定归属",hint:"回合战斗 · Boss",cb:{name:"楚无咎（秘境）",power:64,lootS:200,lootI:"黄龙丹"},ok:"激战半炷香，你抢先夺宝。楚无咎抹去嘴角血迹，竟笑了：『输给你，不冤。』",fail:"他棋高一着，夺宝而去，还留下一瓶丹药：『别死了，我还没赢够。』"},
     {t:"提议联手破禁，平分宝物",hint:"悟性判定",ch:55,ck:"wis",ok:"你们联手破禁，平分宝物。楚无咎难得正色：『你这人……倒也不是那么讨厌。』",fx:{s:170,i:"灵草",iq:2,rel:["楚无咎",22,"宿敌"]},fail:"他冷笑：『与虎谋皮？』转身独闯禁制，你也只好跟上，狼狈而归。",ffx:{h:-24,rel:["楚无咎",-3,"宿敌"]}}]},
   {title:"正魔抉择",req:2,text:"楚无咎投了魔道，修为暴涨。他站在悬崖边，衣袍猎猎：『正道太慢了。你要不要……跟我一起？』",choices:[
     {t:"劝他回头",hint:"心性判定",ch:52,ck:"mind",ok:"你说了许多，他沉默良久，终究没有对你出手：『下次见面，或许就是敌人了。』他转身离去，背影孤绝。",fx:{c:16,rel:["楚无咎",18,"宿敌"]},fail:"他大笑：『回头？回不去了！』魔气翻涌，你们不欢而散。",ffx:{rel:["楚无咎",-15,"宿敌"],demon:0}},
-    {t:"与他决战",hint:"战斗判定 · Boss",cb:{name:"魔道楚无咎",power:92,lootS:320,lootRep:12},ok:"这一战打得山崩地裂。你胜了，他却笑着倒下：『死在你手里……也算圆满。』你抱着他的剑，久久无言。",fail:"魔功太强，你重伤败退。他收手了：『滚吧。你的命，留着下次再取。』"},
+    {t:"与他决战",hint:"回合战斗 · Boss",cb:{name:"魔道楚无咎",power:92,lootS:320,lootRep:12},ok:"这一战打得山崩地裂。你胜了，他却笑着倒下：『死在你手里……也算圆满。』你抱着他的剑，久久无言。",fail:"魔功太强，你重伤败退。他收手了：『滚吧。你的命，留着下次再取。』"},
     {t:"跟他入魔道",hint:"魔道行径",ch:90,ok:"你接过魔道令牌。楚无咎拍着你的肩：『这才对嘛。』从此正道是路人，魔道是坦途。",fx:{s:300,demon:22,c:18,rel:["楚无咎",30,"宿敌"]},fail:"他盯着你看了半晌，摇头：『你心里还有正道，装不像的。』转身离去。",ffx:{rel:["楚无咎",8,"宿敌"]}}]},
   {title:"宿敌终局",req:3,text:"多年后，你们在云海之巅重逢。楚无咎已是魔道巨擘（或正道新星），他望着你，缓缓拔剑：『这一战，欠了太久了。』",choices:[
-    {t:"倾力一战",hint:"战斗判定 · Boss",cb:{name:"宿敌楚无咎",power:130,lootS:600,lootRep:16},ok:"云海翻腾，剑光如龙。这一战，你赢了。他收剑入鞘，长叹：『一生宿敌，值了。』你们相视而笑，恩怨两清。",fail:"你败了，剑架在脖子上。他却收剑转身：『杀了你，我找谁打架去？』云海之上，只剩他的笑声。"},
+    {t:"倾力一战",hint:"回合战斗 · Boss",cb:{name:"宿敌楚无咎",power:130,lootS:600,lootRep:16},ok:"云海翻腾，剑光如龙。这一战，你赢了。他收剑入鞘，长叹：『一生宿敌，值了。』你们相视而笑，恩怨两清。",fail:"你败了，剑架在脖子上。他却收剑转身：『杀了你，我找谁打架去？』云海之上，只剩他的笑声。"},
     {t:"化敌为友，把酒言欢",hint:"心性判定",ch:60,ck:"mind",ok:"你收剑，掏出酒葫芦：『打了一辈子，喝一杯吧。』他愣了半晌，接过酒，仰头痛饮。宿敌，成了挚友。",fx:{c:30,rel:["楚无咎",45,"生死之交"],rep:10},fail:"他摇头：『酒可以喝，架还是要打。』你们打了一场，又喝了一场，天亮才散。",ffx:{h:-22,c:16,rel:["楚无咎",25,"宿敌"]}}]}
  ]},
  friend:{name:"阿蛮",role:"挚友",intro:"散修阿蛮，性子直爽，讲义气，就是有点贪吃。",steps:[
@@ -2051,7 +2192,7 @@ var NPC_ARCS={
     {t:"拼酒交友",hint:"根骨判定",ch:65,ck:"root",ok:"你连干三碗，面不改色。阿蛮竖起大拇指：『好酒量！以后你就是我兄弟（姐妹）了。』",fx:{rel:["阿蛮",35,"挚友"],rep:3},fail:"你喝得天旋地转，阿蛮把你背回客栈，还替你付了房钱：『酒量不行，人不错。』",ffx:{h:-8,rel:["阿蛮",28,"挚友"]}},
     {t:"以茶代酒",hint:"稳妥",ch:90,ok:"你以茶代酒，阿蛮也不介意，聊起游历见闻，滔滔不绝。",fx:{c:8,rel:["阿蛮",22,"挚友"]},fail:"阿蛮嫌你没劲，转头跟别人拼酒去了。",ffx:{rel:["阿蛮",8,"故人"]}}]},
   {title:"阿蛮的麻烦",req:1,text:"阿蛮被几个散修堵在巷子里，为首的冷笑：『欠的灵石，该还了。』阿蛮看见你，眼睛一亮：『兄弟，救命！』",choices:[
-    {t:"出手相助",hint:"战斗判定",cb:{name:"讨债散修",power:46,lootS:80},ok:"你击退讨债者。阿蛮拍着胸脯：『以后你的事，就是我的事！』",fail:"对方人多，你们双双被揍，阿蛮鼻青脸肿还笑：『一起挨打，也是兄弟。』"},
+    {t:"出手相助",hint:"回合战斗",cb:{name:"讨债散修",power:46,lootS:80},ok:"你击退讨债者。阿蛮拍着胸脯：『以后你的事，就是我的事！』",fail:"对方人多，你们双双被揍，阿蛮鼻青脸肿还笑：『一起挨打，也是兄弟。』"},
     {t:"替阿蛮还债",hint:"需80灵石",cost:80,ch:95,ok:"你替阿蛮还了债。他红着眼眶，掏出一株灵草塞给你：『我攒的，你拿着。』",fx:{i:"灵草",iq:2,rel:["阿蛮",25,"挚友"]},fail:"讨债者贪得无厌，拿了灵石还要动手，你护着阿蛮杀出重围。",ffx:{h:-20,rel:["阿蛮",18,"挚友"]}}]},
   {title:"共闯险地",req:2,text:"阿蛮神秘兮兮地掏出一张地图：『我打听到了，一处古修士洞府，没人去过。咱俩联手，宝贝平分！』",choices:[
     {t:"联手探洞",hint:"机缘暗骰",ch:55,ck:"fate",ok:"洞府里宝物不少，你们平分了灵石与丹药。阿蛮笑得合不拢嘴：『跟你混，有肉吃！』",fx:{s:240,i:"黄龙丹",rel:["阿蛮",22,"挚友"]},fail:"洞府里只有一窝妖兽，你们狼狈逃出，阿蛮的裤子都被咬破了。",ffx:{h:-28,rel:["阿蛮",12,"挚友"]}},
@@ -2645,7 +2786,7 @@ function choiceRisk(ch){
   if(ch.cb){
     var rate=clamp(combatBaseRate(ch.cb)+(itemCount(G,"符宝")>0?18:itemCount(G,"低阶符箓")>0?10:0),6,96);
     var cls=rate>=68?"safe":rate>=45?"mid":"danger";
-    parts.push("<span class='risk "+cls+"'>战斗胜算约"+Math.round(rate)+"%</span>，败则受伤失财");
+    parts.push("<span class='risk "+cls+"'>回合战斗 · 评估胜算约"+Math.round(rate)+"%</span>，可逃跑/用符丹，败则受伤失财");
   }else if(ch.ch!==undefined&&ch.ch<100){
     var chance=ch.ch+(ch.ck?(G.stats[ch.ck]-5)*4:0);
     chance=clamp(chance,3,97);
@@ -2683,8 +2824,8 @@ function triggerFateEvent(){
 function resolveChoice(idx){
   if(!pendingChoice)return;
   var ev=pendingChoice.ev,ch=ev.choices[idx],isFate=!!pendingChoice.isFate;
-  if(ch.cb&&!pendingChoice.tacticChosen){showTactics(ev,ch,idx);return}
-  var arcKey=pendingChoice.arcKey||null,tactic=pendingChoice.tactic||"front",tacticChosen=!!pendingChoice.tacticChosen;
+  if(ch.cb){startEventBattle(ev,ch,idx);return}
+  var arcKey=pendingChoice.arcKey||null;
   var secretRun=pendingChoice.secretRun||null,nestRun=pendingChoice.nestRun||null,choiceOk=null;
   if(ch.demonChoice){
     var bk=pendingChoice.breakKind;
@@ -2710,50 +2851,7 @@ function resolveChoice(idx){
     }
     removeItem(G,ch.needItem,1);
   }
-  if(ch.cb){
-    var scale=1+Math.max(0,REALMS[G.realm].tier-1)*1.6+(G.realm>13?(G.realm-13)*0.9:0);
-    var enemyPower=ch.cb.power*scale*worldMod(G).enemy*(G.turns<=3?0.8:1)*(0.85+Math.random()*0.4); /* 开局保护：前3回合敌力-20% */
-    var my=playerPower(G);
-    var fubao=itemCount(G,"符宝")>0,talisman=itemCount(G,"低阶符箓")>0;
-    var tMod=tacticChosen?tacticMod(tactic):0;
-    if(tacticChosen){
-      var tName=(TACTICS.filter(function(x){return x.id===tactic})[0]||{}).name||tactic;
-      if(tactic==="faxiang"){G.hp=clamp(G.hp-10,1,100);logAdd("临阵谋略【法相镇压】：你身后法相骤然显形，巨掌如山压下！气血-10。","tiandao")}
-      else if(tactic==="burn"){G.hp=clamp(G.hp-25,1,100);logAdd("临阵谋略【燃血搏命】：你燃烧精血，气血-25，战意冲霄！","tiandao")}
-      else if(tactic==="array"){advanceMonths(0.5);logAdd("临阵谋略【布阵周旋】：你耗时半月布下阵法，引敌入阵。","tiandao")}
-      else if(tactic==="talisman"){
-        if(talisman){/* 下方统一消耗 */}
-        else if(G.stones>=40){G.stones-=40;logAdd("临阵谋略【灵符开道】：花40灵石激发灵符。","tiandao")}
-        else{tMod=0;logAdd("临阵谋略【灵符开道】：无符无灵石，战术落空。","bad")}
-      }
-      else logAdd("临阵谋略【"+tName+"】。","tiandao");
-      auditAdd("临阵谋略【"+tName+"】胜算修正+"+tMod+"%");
-    }
-    var winRate=clamp(50+Math.log(my/enemyPower)*38+(fubao&&tactic!=="treasure"?25:talisman&&tactic!=="talisman"?14:0)+tMod,6,96);
-    var d=roll100(),win=d<=winRate;choiceOk=win;
-    if(fubao){removeItem(G,"符宝",1);logAdd("符宝骤然激发，封印的法宝威能轰然爆发！","tiandao")}
-    else if(talisman)removeItem(G,"低阶符箓",1);
-    auditAdd("战斗【"+ch.cb.name+"】D100="+d+"，胜率"+Math.round(winRate)+"%，"+(win?"胜":"败"));
-    if(win)G.wins=(G.wins||0)+1;else G.losses=(G.losses||0)+1;
-    if(win){
-      var loot=Math.round((ch.cb.lootS||0)*(1+REALMS[G.realm].tier*0.7)*worldMod(G).loot);sfx("battle");
-      G.stones+=loot;var extra="";
-      if(ch.cb.lootI){addItem(G,ch.cb.lootI,1);extra="，得【"+ch.cb.lootI+"】"}
-      if(ch.cb.lootRep){G.rep+=ch.cb.lootRep;extra+="，声望+"+ch.cb.lootRep}
-      if(ch.cb.lootContrib){G.contrib+=ch.cb.lootContrib;extra+="，宗门贡献+"+ch.cb.lootContrib}
-      if(d<=5){G.stones+=loot;extra+="；大成功！反杀夺宝，灵石翻倍"}
-      G.hp=clamp(G.hp-(4+Math.random()*10),1,100);
-      logAdd('<span class="dice-badge">战斗 D100='+d+' / 胜率'+Math.round(winRate)+'%</span> '+esc(ch.ok)+" 灵石+"+loot+extra+"。","good");
-    }else{
-      var dmg=d>=96?55:22+Math.random()*22;
-      if(itemCount(G,"护身玉佩")>0){dmg*=0.45;logAdd("护身玉佩骤然发烫，替你挡下大半伤害！","tiandao")}
-      G.hp=clamp(G.hp-dmg,0,100);
-      var lost=Math.min(G.stones,Math.round(30+Math.random()*60));
-      G.stones-=lost;
-      logAdd('<span class="dice-badge">战斗 D100='+d+' / 胜率'+Math.round(winRate)+'%</span> '+esc(ch.fail)+" 气血-"+Math.round(dmg)+(lost?"，被抢灵石"+lost:"")+"。","bad");
-      G.deathContext="战死沙场";
-    }
-  }else{
+  {
     var chance=ch.ch===undefined?100:ch.ch;
     if(chance>=100)chance=100;
     else{
@@ -3155,9 +3253,10 @@ function openBag(){
 function itemDesc(name){
   var shop=SHOP.filter(function(s){return s.name===name})[0];
   if(shop)return shop.desc;
-  return {"神秘小瓶":"催熟灵药：每12月可凝一滴灵露，化作黄龙丹。严防泄露！","上古残卷":"高阶功法残篇，参悟需悟性≥5。","太古遗宝残图":"上古重宝的残片地图，凶险万分。","焦黑木炭":"入手微温，来历不明。","青冥断剑":"残器，锋芒犹在，战力+15%。","护身玉佩":"护身法器，战斗重伤时挡下大半伤害。","灵草":"炼丹材料，可出售。","妖丹":"妖兽内丹，炼丹材料，可出售。","百年黄精":"筑基丹主药之一，可出售。","千年灵药":"天材地宝，可出售或炼丹。","天外陨铁":"炼器材料，可出售。","青冥剑诀残篇":"剑修残篇，参悟后剑法大进。","柴刀":"砍柴的家伙，也能防身。","铜钱":"凡俗货币。","纹银":"凡俗货币。","功法残卷":"祖传残卷，字迹模糊。","劣质测灵石":"能测灵根，时灵时不灵。","粗浅拳法":"杂役防身的拳法。","书籍数卷":"圣贤书，闲时翻翻。","商路消息":"哪条商路有劫匪，哪条有灵药。","血灵草":"筑基丹主药，可出售。","雷击木":"雷属性炼器材料，可出售。","猎弓":"老猎户的遗物，可出售。","精铁剑":"炼器大师所铸，战力+8%。","古宝残片":"上古法宝残片，可出售。","虚天鼎残片":"虚天殿至宝残片，价值连城。","九曲灵参":"结婴神药主材，可出售。","寿元果":"服下寿元+10。","补天丹":"逆天改灵根：服下修炼修正+10%。","噬金虫卵":"传说级灵宠卵，孵化认主需无灵宠。","剑意玉简":"参悟后修为+30。","魔焰诀残篇":"魔道功法残篇，转修速成，魔名+10。","阵盘":"护身阵盘，关键时刻保命。","符宝":"封印法宝威能，斗法时自动激发，胜率大增。","传送令":"上古传送阵的令牌。","药锄":"祖传药锄，采药趁手。","皇室玉牌":"越国皇室旁支信物，见官不拜。","渔网":"结实的渔网，捞鱼也捞机缘。","铁锤":"抡了三年的大锤，臂力惊人。","粗铁剑":"自己打的第一柄剑，粗糙但趁手。","血煞令牌":"魔道宗门令牌，正道见之如见仇。","兽牙项链":"养母给的护身符，兽牙磨的。"}[name]||"";
+  return {"神秘小瓶":"催熟灵药：每12月可凝一滴灵露，化作黄龙丹。严防泄露！","上古残卷":"高阶功法残篇，参悟需悟性≥5。","太古遗宝残图":"上古重宝的残片地图，凶险万分。","焦黑木炭":"入手微温，来历不明。","青冥断剑":"残器，锋芒犹在，战力+15%。","护身玉佩":"护身法器，回合战斗中致命一击时自动护主，气血回到20（每场一次）。","灵草":"炼丹材料，可出售。","妖丹":"妖兽内丹，炼丹材料，可出售。","百年黄精":"筑基丹主药之一，可出售。","千年灵药":"天材地宝，可出售或炼丹。","天外陨铁":"炼器材料，可出售。","青冥剑诀残篇":"剑修残篇，参悟后剑法大进。","柴刀":"砍柴的家伙，也能防身。","铜钱":"凡俗货币。","纹银":"凡俗货币。","功法残卷":"祖传残卷，字迹模糊。","劣质测灵石":"能测灵根，时灵时不灵。","粗浅拳法":"杂役防身的拳法。","书籍数卷":"圣贤书，闲时翻翻。","商路消息":"哪条商路有劫匪，哪条有灵药。","血灵草":"筑基丹主药，可出售。","雷击木":"雷属性炼器材料，可出售。","猎弓":"老猎户的遗物，可出售。","精铁剑":"炼器大师所铸，战力+8%。","古宝残片":"上古法宝残片，可出售。","虚天鼎残片":"虚天殿至宝残片，价值连城。","九曲灵参":"结婴神药主材，可出售。","寿元果":"服下寿元+10。","补天丹":"逆天改灵根：服下修炼修正+10%。","噬金虫卵":"传说级灵宠卵，孵化认主需无灵宠。","剑意玉简":"参悟后修为+30。","魔焰诀残篇":"魔道功法残篇，转修速成，魔名+10。","阵盘":"护身阵盘，关键时刻保命。","符宝":"封印法宝威能，回合战斗中在「符箓」指令里激发，威力×4.2（一次性）。","传送令":"上古传送阵的令牌。","药锄":"祖传药锄，采药趁手。","皇室玉牌":"越国皇室旁支信物，见官不拜。","渔网":"结实的渔网，捞鱼也捞机缘。","铁锤":"抡了三年的大锤，臂力惊人。","粗铁剑":"自己打的第一柄剑，粗糙但趁手。","血煞令牌":"魔道宗门令牌，正道见之如见仇。","兽牙项链":"养母给的护身符，兽牙磨的。"}[name]||"";
 }
 function useItem(name){
+  if(typeof btActive==="function"&&btActive()){toast("战斗中请用「丹药」指令服丹");return}
   if(name==="神秘小瓶"){
     if(G.totalMonths-(G.bottleAt||-99)<12){toast("小瓶灵露未凝满，需再等些时日");return}
     G.bottleAt=G.totalMonths;addItem(G,"黄龙丹",1);
@@ -3219,7 +3318,7 @@ function useItem(name){
     if(shop.use.hp){G.hp=clamp(G.hp+shop.use.hp,0,100);notes.push("气血+"+shop.use.hp)}
     if(shop.use.life){G.lifeBonus=(G.lifeBonus||0)+10;notes.push("寿元+10")}
     if(shop.use.clearDemon){G.demonFails=0;notes.push("心魔计数清零")}
-    if(shop.use.talisman){addItem(G,name,1);toast("符箓斗法时自动激发，无需手动使用");return}
+    if(shop.use.talisman){addItem(G,name,1);toast("符箓在回合战斗的「符箓」指令里激发");return}
     logAdd("服下【"+name+"】，"+notes.join("，")+"。","good");
     auditAdd("服用【"+name+"】"+notes.join("，"));
   }
@@ -3504,7 +3603,7 @@ function showSecretStage(run){
         st===1?"中层灵气紊乱，残存阵法与妖兽巢穴交错，前人枯骨随处可见。":
         "核心宝地就在眼前，守宝妖兽（或残存禁制之灵）缓缓睁开了眼睛。最后一关！")+"前方【"+lay.trap.name+"】的气息若隐若现。",
    choices:[
-    {t:"正面闯关",hint:"战斗判定",cb:{name:r.name+"守关者",power:power,lootS:Math.round(r.loot*0.25*lay.lootMult)},ok:"你击溃守关者，闯过第"+(st+1)+"关！",fail:"守关者太强，你重伤退到关外，收获减半。"},
+    {t:"正面闯关",hint:"回合战斗",cb:{name:r.name+"守关者",power:power,lootS:Math.round(r.loot*0.25*lay.lootMult)},ok:"你击溃守关者，闯过第"+(st+1)+"关！",fail:"守关者太强，你重伤退到关外，收获减半。"},
     {t:"智取绕行（避"+lay.trap.name+"）",hint:lay.trap.label,ch:58-st*4,ck:lay.trap.ck,ok:"你看破"+lay.trap.name+"的规律，悄无声息绕了过去，还顺手摸了些灵石。",fx:{s:Math.round(r.loot*0.18*lay.lootMult),c:6},fail:lay.trap.name+"被触动，你被震得气血翻涌，狼狈退回。",ffx:{h:-24}},
     {t:"见好就收，撤退",hint:"保住已得收获",ch:100,secretEnd:true,ok:"你带着已得收获退出秘境。留得青山在，不怕没柴烧。",fx:{s:run.cleared*Math.round(r.loot*0.15)},fail:"",ffx:{}}
    ]};
@@ -3579,7 +3678,7 @@ function openHelp(){
   openModal("<h2>说明</h2>"+
    kv("操作","摇杆 / WASD / 点地移动；靠近人物、建筑、路牌按 E 或点「互动」；M 开三级地图（全图/区域/此地），点右上小地图直达此地")+
    kv("入定","底部「入定」原地打坐，1秒约3天涨修为，灵气越浓、灵雨天越快；寿元照常流逝，移动/遇袭打断")+
-   kv("实时战斗","右侧术法栏或按1~4施放，自动指向最近敌人；怪物会追打你，气血见底会死。和平模式只打怪，敌对模式可伤路人但涨通缉与魔名，会被追捕")+
+   kv("回合战斗","野外碰到怪物、或点右侧「迎战」、或事件里迎战，都会切入战斗场景：指令菜单选攻击/术法/符箓/丹药/防御/逃跑，速度快的先出手。和平模式只打怪，敌对模式可挑战路人但涨通缉与魔名")+
    kv("御剑","炼气七层解锁：无视地形、赶路减半、怪物打不到，持续耗灵力")+
    kv("昼夜天气","时辰与天气实时变化，夜里有灯火；灵雨天灵气大涨，宜入定")+
    kv("目标","修为满100点突破，凡人→炼气13层→筑基→结丹→元婴→化神")+
@@ -3587,7 +3686,7 @@ function openHelp(){
    kv("耗时","赶路1~2月（御剑减半）· 探索1月 · 炼丹1月 · 突破2月 · 拍卖1月 · 闭关按所选月数 · 入定1秒约3天")+
    kv("灵石","任务、探索、出售材料、宗门俸禄。聚气散24，筑基丹950")+
    kv("突破","成功率明示；失败保底+4%（上限+20%），悟道+1；3悟道可加持+10%")+
-   kv("战斗","胜算明示，先选打法再出手；气血低战力打折")+
+   kv("战斗细节","暴击、闪避、中毒/燃烧/迟缓/眩晕都有；敌方蓄势时记得防御。胜利得经验（修为）与灵石掉落；败北重伤失财，敌势远超你时败北会身死——打不过就逃跑")+
    kv("死亡","死了就轮回重开。结局、成就、传承跨世保留")+
    kv("指令","面板 修炼 探索 地图 巢穴 坊市 拍卖 秘境 洞府 目标 任务 炼丹 人物 对话 种子 成就 路线 传承 结局 记录 重开")+
    '<div class="close-row"><button class="btn ghost" id="wipeSave">删除存档重开</button> <button class="btn" data-close>关闭</button></div>');
@@ -3950,7 +4049,7 @@ function openShareCard(){
   };
 }
 
-/* ================= 临阵谋略 ================= */
+/* ================= 敌势评估（事件抉择里明示） ================= */
 var TACTICS=[
  {id:"front",name:"正面强攻",desc:"无额外代价，胜算不变。",mod:0},
  {id:"array",name:"布阵周旋",desc:"胜算+12%（阵修+20%），耗时半月布阵。",mod:12},
@@ -4022,7 +4121,7 @@ function enemySpriteSVG(name){
   var col="#7a4a2e",rows=PX_BEAST;
   if(/熊/.test(name)){rows=PX_BEAR;col="#5d422a"}
   else if(/鬼|魂|尸|阴|魔/.test(name)){rows=PX_GHOST;col="#9fd8d8"}
-  else if(/蛇|蚣|蜘蛛/.test(name)){rows=PX_SNAKE;col="#7fae94"}
+  else if(/蛇|蟒|蛟|蚣|蜘蛛/.test(name)){rows=PX_SNAKE;col="#7fae94"}
   else if(/狼/.test(name))col="#6e7a8c";
   else if(/鹰|鸦|鸟/.test(name))col="#8a6d4e";
   else if(/修士|弟子|长老|仇|追捕|守关|剑客|散修|魔头|人/.test(name)){
@@ -4030,42 +4129,702 @@ function enemySpriteSVG(name){
     return '<svg viewBox="0 0 34 46" aria-hidden="true">'+pxMap(PX_HERO,{H:"#1a1210",S:"#eec9a3",E:"#b3402e",R:robe,r:"#55202a",W:"#e9e1cd",G:"#c9a227",B:"#2a2016"},3,2,2)+"</svg>";
   }
   var w=rows[0].length,h=rows.length;
-  return '<svg viewBox="0 0 '+(w*2)+" "+(h*2)+'" aria-hidden="true">'+pxMap(rows,{X:col,E:"#d98a76"},0,0,2)+"</svg>";
+  var flip=rows===PX_SNAKE?' style="transform:scaleX(-1)"':"";
+  return '<svg viewBox="0 0 '+(w*2)+" "+(h*2)+'"'+flip+' aria-hidden="true">'+pxMap(rows,{X:col,E:"#d98a76"},0,0,2)+"</svg>";
 }
-function battleStageHTML(cb){
-  var base=combatBaseRate(cb);
-  var threat=base>=68?"有把握":base>=45?"势均力敌":"凶险异常";
-  var fax=REALMS[G.realm].tier>=1?'<div class="faxiang" aria-hidden="true">'+heroSpriteSVG(true)+'</div>':"";
-  return '<div class="battle-stage" id="battleStage"><div class="battle-row">'+
-   '<div class="fighter me">'+fax+'<div class="f-sprite">'+heroSpriteSVG(true)+'</div><span class="f-name">'+esc(G.name)+'</span><div class="f-sub">'+REALMS[G.realm].name+" · 气血"+Math.round(G.hp)+'</div><div class="bar hp"><i style="width:'+clamp(G.hp,0,100)+'%"></i></div></div>'+
-   '<div class="vs-badge">战</div>'+
-   '<div class="fighter enemy"><div class="f-sprite">'+enemySpriteSVG(cb.name)+'</div><span class="f-name">'+esc(cb.name)+'</span><div class="f-sub">'+threat+" · 基础胜算约"+Math.round(base)+'%</div><div class="bar"><i style="width:'+clamp(100-base,6,96)+'%"></i></div></div>'+
-   "</div></div>";
+/* ================= 回合制 RPG 战斗 =================
+   遇怪 / 事件迎战 / 敌对挑战都切入战斗场景：双方站位、血条灵力、
+   指令菜单（攻击/术法/符箓/丹药/防御/逃跑）、速度决定出手顺序、
+   伤害跳字、暴击闪避、状态效果、胜利掉落经验灵石、败北后果。 */
+var BT=null;
+function btActive(){return !!BT}
+function btDelay(){return (window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)?140:640}
+function btEnemyKind(name){
+  if(/鬼|魂|尸|阴煞|魔/.test(name))return "ghost";
+  if(/修士|弟子|长老|仇|追捕|守关|剑客|散修|圣女|师兄|贼首|叛徒|楚无咎|血手|村民|掌柜|执事|村长|猎户|镖|商|人/.test(name))return "human";
+  return "beast";
 }
-function showTactics(ev,ch,idx){
-  var base=combatBaseRate(ch.cb);
-  $("choiceBox").innerHTML='<div class="choice-box fate"><h3><span class="fate-badge">战 斗</span>'+esc(ch.cb.name)+'</h3>'+
-   "<p>强敌当前，选一门打法再出手。天道明示胜算，骰落无悔。</p>"+
-   battleStageHTML(ch.cb)+
-   '<div class="skill-grid">'+
-   TACTICS.concat(REALMS[G.realm].tier>=2?[{id:"faxiang",name:"法相镇压",desc:"唤出巨型法相一掌镇下，胜算+16%，气血-10。筑基以上可用。"}]:[]).map(function(t){
-     var rate=clamp(base+tacticMod(t.id)+(itemCount(G,"符宝")>0&&t.id!=="treasure"?10:itemCount(G,"低阶符箓")>0&&t.id!=="talisman"?7:0),6,96);
-     return '<button class="skill-btn" data-tactic="'+t.id+'">'+t.name+'<span class="rate">胜算约'+Math.round(rate)+"%</span><small>"+esc(t.desc)+"</small></button>";
-   }).join("")+"</div></div>";
-  Array.prototype.forEach.call(document.querySelectorAll("[data-tactic]"),function(b){
-    b.onclick=function(){
-      if(b.disabled)return;
-      Array.prototype.forEach.call(document.querySelectorAll("[data-tactic]"),function(x){x.disabled=true});
-      pendingChoice.tactic=b.getAttribute("data-tactic");
-      pendingChoice.tacticChosen=true;
-      var st=$("battleStage");if(st)st.classList.add("fighting");
-      sfx("battle");
-      setTimeout(function(){resolveChoice(idx)},620);
-    };
+function btThreat(ratio){return ratio<0.55?"占尽上风":ratio<0.9?"略占上风":ratio<1.35?"势均力敌":ratio<2.2?"凶险":"凶险异常，败则可能身死"}
+function btPlayerAtk(){
+  var tier=REALMS[G.realm].tier;
+  var atk=14+G.realm*1.5+tier*8;
+  atk*=1+gearBonus(G,"power")/200;
+  if(G.spec==="sword")atk*=1.1;
+  return atk;
+}
+function btPlayerSpd(){
+  var spd=10+G.stats.root+(G.spec==="ranger"?2:0);
+  if(G.spirit&&G.spirit.elements&&G.spirit.elements.indexOf("风")>=0)spd+=4;
+  if(G.originId==="hunter")spd+=2;
+  return spd;
+}
+function btMakeEnemy(cb){
+  var scale=1+Math.max(0,REALMS[G.realm].tier-1)*1.6+(G.realm>13?(G.realm-13)*0.9:0);
+  var eff=cb.power*scale*worldMod(G).enemy*(G.turns<=3?0.8:1)*(0.92+Math.random()*0.16);
+  var my=playerPower(G);
+  var ratio=clamp(eff/Math.max(2,my),0.25,4);
+  var kind=btEnemyKind(cb.name);
+  var spdBonus=/狼|鹰|鸦|蛇|鼠|豹/.test(cb.name)?4:/熊|猿|龟|傀儡|兽王/.test(cb.name)?-3:0;
+  var maxHp=Math.round(btPlayerAtk()*(3.2+ratio*2.2)*(kind==="beast"?1.1:1));
+  return {
+    name:cb.name,kind:kind,ratio:ratio,effPower:eff,
+    maxHp:maxHp,hp:maxHp,maxMana:50,mana:30,
+    atk:(4+ratio*6)*(1+REALMS[G.realm].tier*0.12),
+    spd:Math.max(4,Math.round(8+ratio*4+spdBonus+Math.random()*3)),
+    crit:kind==="beast"?0.1:0.08,
+    dodge:clamp(0.03+spdBonus*0.012,0.02,0.1),
+    status:{},charging:false,healed:false,boss:cb.power>=55||ratio>=1.6
+  };
+}
+function btStatusList(st){
+  var out=[];
+  if(st.poison)out.push(["中毒 "+st.poison,1]);
+  if(st.burn)out.push(["燃烧 "+st.burn,1]);
+  if(st.slow)out.push(["迟缓 "+st.slow,1]);
+  if(st.stun)out.push(["眩晕",1]);
+  if(st.atkUp)out.push(["攻势↑ "+st.atkUp,0]);
+  if(st.guard)out.push(["防御中",0]);
+  if(st.charge)out.push(["蓄势！",1]);
+  return out;
+}
+function btLog(msg){
+  if(!BT)return;
+  BT.log.push(msg);if(BT.log.length>4)BT.log=BT.log.slice(-4);
+  $("btLog").innerHTML=BT.log.map(function(l){return "<div>"+esc(l)+"</div>"}).join("");
+}
+function btFloat(who,text,cls){
+  var host=$(who==="me"?"btMe":"btEnemy");
+  if(!host)return;
+  var el=document.createElement("span");
+  el.className="bt-float"+(cls?" "+cls:"");el.textContent=text;
+  el.style.marginLeft=(Math.random()*36-18)+"px";
+  host.appendChild(el);
+  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},1150);
+}
+function btAnim(who,cls){
+  var el=$(who==="me"?"btMeSprite":"btEnemySprite");
+  if(!el)return;
+  el.classList.remove("lunge-r","lunge-l","hit","cast");
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(function(){el.classList.remove(cls)},560);
+}
+function btRender(){
+  if(!BT)return;
+  var e=BT.enemy;
+  $("btTitle").textContent="战斗 · "+e.name;
+  $("btRound").textContent="第 "+BT.round+" 回合";
+  var pSpd=btEffSpd("me"),eSpd=btEffSpd("enemy");
+  $("btOrder").textContent="速度 你 "+pSpd+" / 敌 "+eSpd+" —— "+(pSpd>=eSpd?"你先出手":"敌方先出手")+" · "+btThreat(e.ratio);
+  $("btEnemyName").textContent=e.name;
+  $("btEnemyMeta").textContent=(e.boss?"强敌 · ":"")+btThreat(e.ratio)+" · 速"+eSpd;
+  $("btEnemyHpBar").style.width=clamp(e.hp/e.maxHp*100,0,100)+"%";
+  $("btEnemyHpText").textContent="气血 "+Math.max(0,Math.ceil(e.hp))+" / "+e.maxHp;
+  $("btEnemyManaBar").style.width=clamp(e.mana/e.maxMana*100,0,100)+"%";
+  $("btEnemyManaText").textContent="灵力 "+Math.floor(e.mana)+" / "+e.maxMana;
+  $("btEnemyStatus").innerHTML=btStatusList(e.status).map(function(s){return '<i class="'+(s[1]?"bad":"")+'">'+esc(s[0])+"</i>"}).join("");
+  $("btMeName").textContent=G.name+(G.pet?" · 灵宠【"+G.pet+"】":"");
+  $("btMeMeta").textContent=REALMS[G.realm].name+" · 速"+pSpd;
+  $("btMeHpBar").style.width=clamp(G.hp,0,100)+"%";
+  $("btMeHpText").textContent="气血 "+Math.max(0,Math.ceil(G.hp))+" / 100";
+  $("btMeManaBar").style.width=clamp(RPG.mana,0,100)+"%";
+  $("btMeManaText").textContent="灵力 "+Math.floor(RPG.mana)+" / 100";
+  $("btMeStatus").innerHTML=btStatusList(BT.pStatus).map(function(s){return '<i class="'+(s[1]?"bad":"")+'">'+esc(s[0])+"</i>"}).join("");
+  $("btEnemy").classList.toggle("boss",!!e.boss);
+  if(typeof hudSync==="function")hudSync();
+}
+function btEffSpd(who){
+  var base=who==="me"?btPlayerSpd():BT.enemy.spd;
+  var st=who==="me"?BT.pStatus:BT.enemy.status;
+  if(st.slow)base=Math.round(base*0.6);
+  return base;
+}
+function btSpells(){
+  var list=SPELLS.map(function(sp){
+    return {id:sp.id,name:sp.name,mana:sp.mana,dmg:sp.dmg,cd:sp.id==="sword"?0:sp.id==="thunder"?3:2,
+      desc:sp.desc,unlocked:spellUnlocked(sp),reqText:sp.reqText};
   });
+  if(REALMS[G.realm].tier>=2)list.push({id:"faxiang",name:"法相镇压",mana:30,dmg:3.6,cd:4,
+    desc:"巨型法相一掌镇下，气血-8。",unlocked:true,reqText:""});
+  return list;
+}
+function btRenderMenu(){
+  var menu=$("btMenu");
+  if(!BT||BT.phase!=="cmd"){menu.innerHTML="";menu.className="bt-menu";return}
+  var items=[];
+  if(BT.menu==="main"){
+    menu.className="bt-menu";
+    items=[
+      {act:"attack",name:"攻击",sub:"普通一击 · 灵力+6"},
+      {act:"menu:spell",name:"术法",sub:"剑气/火球/寒冰/雷诀"},
+      {act:"menu:talisman",name:"符箓",sub:"低阶符箓×"+itemCount(G,"低阶符箓")+(itemCount(G,"符宝")?" · 符宝×"+itemCount(G,"符宝"):"")},
+      {act:"menu:pill",name:"丹药",sub:"回春丹×"+itemCount(G,"回春丹")+" · 清灵丹×"+itemCount(G,"清灵丹")},
+      {act:"guard",name:"防御",sub:"伤害减半 · 灵力+18"},
+      {act:"flee",name:"逃跑",sub:"成功率约"+btFleeRate()+"%"}
+    ];
+  }else if(BT.menu==="spell"){
+    menu.className="bt-menu sub";
+    items=btSpells().map(function(sp){
+      var cd=BT.cd[sp.id]||0;
+      var dis=!sp.unlocked||cd>0||RPG.mana<sp.mana;
+      var sub=!sp.unlocked?("需"+sp.reqText):cd>0?("冷却 "+cd+" 回合"):("灵力"+sp.mana+" · 威力×"+sp.dmg);
+      return {act:"spell:"+sp.id,name:sp.name,sub:sub,dis:dis,title:sp.desc};
+    });
+    items.push({act:"menu:main",name:"返回",sub:"",back:true});
+  }else if(BT.menu==="talisman"){
+    menu.className="bt-menu sub";
+    items=[
+      {act:"talisman:low",name:"低阶符箓",sub:"×"+itemCount(G,"低阶符箓")+" · 威力×2.3 附燃烧",dis:itemCount(G,"低阶符箓")<1},
+      {act:"talisman:treasure",name:"符宝",sub:"×"+itemCount(G,"符宝")+" · 威力×4.2",dis:itemCount(G,"符宝")<1},
+      {act:"talisman:stones",name:"灵石激发灵符",sub:"40灵石 · 威力×1.9",dis:G.stones<40},
+      {act:"menu:main",name:"返回",sub:"",back:true}
+    ];
+  }else if(BT.menu==="pill"){
+    menu.className="bt-menu sub";
+    items=[
+      {act:"pill:回春丹",name:"回春丹",sub:"×"+itemCount(G,"回春丹")+" · 气血+45",dis:itemCount(G,"回春丹")<1},
+      {act:"pill:清灵丹",name:"清灵丹",sub:"×"+itemCount(G,"清灵丹")+" · 气血+20 解毒燃",dis:itemCount(G,"清灵丹")<1},
+      {act:"pill:聚气散",name:"聚气散",sub:"×"+itemCount(G,"聚气散")+" · 灵力+45",dis:itemCount(G,"聚气散")<1},
+      {act:"pill:黄龙丹",name:"黄龙丹",sub:"×"+itemCount(G,"黄龙丹")+" · 灵力全满 攻势↑",dis:itemCount(G,"黄龙丹")<1},
+      {act:"pill:辟谷丹",name:"辟谷丹",sub:"×"+itemCount(G,"辟谷丹")+" · 气血+10 灵力+15",dis:itemCount(G,"辟谷丹")<1},
+      {act:"menu:main",name:"返回",sub:"",back:true}
+    ];
+  }
+  menu.innerHTML=items.map(function(it,i){
+    return '<button type="button" class="bt-cmd'+(it.back?" back":"")+'" data-bt="'+esc(it.act)+'"'+(it.dis?" disabled":"")+
+      (it.title?' title="'+esc(it.title)+'"':"")+">"+esc(it.name)+"<small>"+(i+1)+" · "+esc(it.sub)+"</small></button>";
+  }).join("");
+  Array.prototype.forEach.call(menu.querySelectorAll("[data-bt]"),function(b){
+    b.onclick=function(){btCommand(b.getAttribute("data-bt"))};
+  });
+}
+function btFleeRate(){
+  if(!BT)return 55;
+  var rate=55+(btEffSpd("me")-btEffSpd("enemy"))*3+G.stats.luck*1.5-(BT.enemy.boss?12:0);
+  return Math.round(clamp(rate,20,90));
+}
+function btCommand(act){
+  if(!BT||BT.phase!=="cmd")return;
+  if(act.indexOf("menu:")===0){BT.menu=act.slice(5);sfx("click");btRenderMenu();return}
+  btPlayerTurn(act);
+}
+function btKey(k){
+  if(!BT)return false;
+  if(BT.phase==="over"){
+    if(k==="enter"||k===" "){var c=$("btContinue");if(c)c.click();return true}
+    return true;
+  }
+  if(BT.phase!=="cmd")return true;
+  if(k==="escape"&&BT.menu!=="main"){BT.menu="main";btRenderMenu();return true}
+  var n=parseInt(k,10);
+  if(n>=1&&n<=9){
+    var btns=$("btMenu").querySelectorAll("[data-bt]:not(:disabled)");
+    /* 数字键按菜单位置选（跳过禁用项时位置会错位，故按全部按钮定位） */
+    var all=$("btMenu").querySelectorAll("[data-bt]");
+    if(all[n-1]&&!all[n-1].disabled)all[n-1].click();
+    return true;
+  }
+  return true;
+}
+function startBattle(cb,ctx){
+  ensureDefaults(G);
+  if(typeof stopMeditate==="function")stopMeditate("");
+  closeModal();
+  BT={enemy:btMakeEnemy(cb),cb:cb,ctx:ctx||{},round:1,phase:"cmd",menu:"main",
+      log:[],pStatus:{},cd:{},jadeUsed:false,result:null};
+  pendingChoice={battle:true};
+  $("choiceBox").innerHTML="";
+  var fax=REALMS[G.realm].tier>=2?'<div class="faxiang" aria-hidden="true">'+heroSpriteSVG(true)+"</div>":"";
+  $("btMeSprite").innerHTML=fax+heroSpriteSVG(true);
+  $("btMeSprite").classList.remove("down");
+  $("btEnemySprite").innerHTML=enemySpriteSVG(cb.name);
+  $("btEnemySprite").classList.remove("down");
+  $("btResult").classList.add("hidden");
+  $("battleScene").classList.remove("hidden");
+  document.body.classList.add("in-battle");
+  sfx("battle");
+  btLog("遭遇【"+cb.name+"】！"+btThreat(BT.enemy.ratio)+"。");
+  btLog(btEffSpd("me")>=btEffSpd("enemy")?"你的速度占优，先出手。":"敌方速度更快，先出手——小心。");
+  btLog("选一道指令：攻击 / 术法 / 符箓 / 丹药 / 防御 / 逃跑。");
+  btRender();btRenderMenu();renderGame();
+}
+/* 事件抉择里的迎战：先过硬条件锁，再切入战斗场景 */
+function startEventBattle(ev,ch,idx){
+  var ctx={source:"event",ev:ev,ch:ch,idx:idx,isFate:!!pendingChoice.isFate,
+           arcKey:pendingChoice.arcKey||null,secretRun:pendingChoice.secretRun||null,
+           nestRun:pendingChoice.nestRun||null};
+  if(ch.cost){
+    if(G.stones<ch.cost){
+      pendingChoice=null;$("choiceBox").innerHTML="";
+      logAdd("<b>【天道】硬条件锁：需"+ch.cost+"灵石，你只有"+G.stones+"。条件不足，该行动判定为失败。</b>","tiandao");
+      auditAdd("事件【"+ev.title+"·"+ch.t+"】被硬条件锁拦截（灵石不足）");
+      afterAction();return;
+    }
+    G.stones-=ch.cost;
+  }
+  if(ch.needItem){
+    if(itemCount(G,ch.needItem)<1){
+      pendingChoice=null;$("choiceBox").innerHTML="";
+      logAdd("<b>【天道】硬条件锁：需【"+esc(ch.needItem)+"】，储物袋中没有。条件不足，该行动判定为失败。</b>","tiandao");
+      auditAdd("事件【"+ev.title+"·"+ch.t+"】被硬条件锁拦截（缺"+ch.needItem+"）");
+      afterAction();return;
+    }
+    removeItem(G,ch.needItem,1);
+  }
+  G.deathContext=null;
+  logAdd("<b>迎战【"+esc(ch.cb.name)+"】——回合制战斗开始。</b>","bad");
+  startBattle(ch.cb,ctx);
+}
+function startMonsterBattle(m){
+  if(!G||!G.alive||BT||pendingChoice)return;
+  RPG.cool=7;
+  logAdd("<b>野外遇怪："+esc(m.name)+"拦住去路！</b>","bad");
+  startBattle({name:m.name,power:m.power,lootS:40+Math.round(m.power*1.6),
+               lootI:m.power>=22?"妖丹":null},
+              {source:"monster",monster:m});
+}
+function startNpcBattle(n){
+  if(!G||!G.alive||BT||pendingChoice)return;
+  ensureDefaults(G);
+  var node=currentNode();
+  var inTown=node.cat==="village"||node.cat==="market"||node.cat==="sect";
+  if(!n._accused){
+    n._accused=1;
+    G.demonRep=(G.demonRep||0)+8;
+    if(inTown)G.wanted=Math.min(5,(G.wanted||0)+1);
+    logAdd("<b>你向"+esc(n.name)+"出手！魔名+8"+(inTown?"，通缉+1星（现"+G.wanted+"星）":"")+"。</b>","bad");
+    auditAdd("敌对模式挑战【"+n.name+"】");
+    updateWanted();
+  }
+  if(n.nkind==="rel"&&G.relations[n.idx])G.relations[n.idx].aff=clamp(G.relations[n.idx].aff-25,-100,100);
+  startBattle({name:n.name,power:Math.round(6+G.realm*3.5),lootS:30+Math.floor(Math.random()*70)},
+              {source:"npc",npc:n,inTown:inTown});
+}
+/* 探索中点「迎战」/ 按 1~4：挑战最近的怪物（敌对模式也可挑战路人） */
+function challengeNearest(){
+  if(!G||!G.alive||pendingChoice||BT)return;
+  if(RPG.flying){toast("御剑在天上打不了，先落地（右上「落地」）再迎战");return}
+  ensureDefaults(G);
+  var targets=RPG.monsters.slice();
+  if(!G.peace)targets=targets.concat(RPG.npcs);
+  var best=null,bestD=6.5;
+  targets.forEach(function(t){
+    var d=Math.hypot(t.x-RPG.px,t.y-RPG.py);
+    if(d<bestD){bestD=d;best=t}
+  });
+  if(!best){
+    toast(G.peace?"附近没有怪物（和平模式不打路人，右上可切换敌对）":"附近没有可挑战的目标");
+    return;
+  }
+  if(best.kind==="monster")startMonsterBattle(best);
+  else startNpcBattle(best);
+}
+function btPlayerTurn(act){
+  BT.phase="anim";BT.menu="main";btRenderMenu();
+  var e=BT.enemy;
+  var priority=/^(guard|flee|pill:)/.test(act)?999:/^talisman:/.test(act)?btEffSpd("me")+5:btEffSpd("me");
+  var playerFirst=priority>=btEffSpd("enemy");
+  var steps=[];
+  if(playerFirst){steps.push(function(){btDoPlayer(act)});steps.push(btDoEnemy)}
+  else{steps.push(btDoEnemy);steps.push(function(){btDoPlayer(act)})}
+  steps.push(btPetAssist);
+  steps.push(btEndRound);
+  btRunSteps(steps);
+}
+function btRunSteps(steps){
+  if(!BT)return;
+  if(BT.result){btShowResult();return}
+  if(!steps.length){
+    if(BT.result){btShowResult();return}
+    BT.round++;
+    Object.keys(BT.cd).forEach(function(k){if(BT.cd[k]>0)BT.cd[k]--});
+    RPG.mana=clamp(RPG.mana+4,0,100);
+    BT.enemy.mana=clamp(BT.enemy.mana+6,0,BT.enemy.maxMana);
+    BT.phase="cmd";BT.menu="main";
+    btLog("第 "+BT.round+" 回合，选一道指令。");
+    btRender();btRenderMenu();
+    return;
+  }
+  var fn=steps.shift();
+  fn();
+  btRender();
+  setTimeout(function(){btRunSteps(steps)},btDelay());
+}
+function btDamageEnemy(raw,label,opts){
+  opts=opts||{};
+  var e=BT.enemy;
+  if(Math.random()<e.dodge&&!opts.sure){
+    btLog(label+"被"+e.name+"闪开了！");btFloat("enemy","闪避","miss");btAnim("enemy","cast");return 0;
+  }
+  var crit=Math.random()<(0.1+G.stats.luck*0.015+(opts.critBonus||0));
+  var dmg=raw*(0.88+Math.random()*0.24)/(1+e.ratio*0.06);
+  if(BT.pStatus.atkUp)dmg*=1.3;
+  if(crit)dmg*=1.6;
+  dmg=Math.max(1,Math.round(dmg));
+  e.hp-=dmg;
+  btFloat("enemy","-"+dmg+(crit?" 暴击":""),crit?"crit":"");
+  btAnim("enemy","hit");
+  btLog(label+"命中"+e.name+"，造成 "+dmg+" 点伤害"+(crit?"（暴击！）":"")+"。");
+  if(e.hp>0){
+    if(opts.burn&&Math.random()<opts.burn){e.status.burn=2;btLog(e.name+"被点燃了（燃烧2回合）。");btFloat("enemy","燃烧","crit")}
+    if(opts.slow&&Math.random()<opts.slow){e.status.slow=2;btLog(e.name+"被寒气侵体，速度大减（迟缓2回合）。");btFloat("enemy","迟缓","miss")}
+    if(opts.stun&&Math.random()<opts.stun){e.status.stun=1;btLog(e.name+"被雷光劈得僵直（眩晕，下回合无法行动）！");btFloat("enemy","眩晕","crit")}
+    if(opts.poison&&Math.random()<opts.poison){e.status.poison=3;btLog(e.name+"中了毒（中毒3回合）。");btFloat("enemy","中毒","heal")}
+  }else{
+    $("btEnemySprite").classList.add("down");
+    btVictory();
+  }
+  return dmg;
+}
+function btDamagePlayer(raw,label,opts){
+  opts=opts||{};
+  var dodge=0.05+G.stats.luck*0.01+(BT.pStatus.guard?0.05:0);
+  if(Math.random()<dodge&&!opts.sure){
+    btLog("你侧身闪开了"+label+"！");btFloat("me","闪避","miss");btAnim("me","cast");return 0;
+  }
+  var crit=Math.random()<BT.enemy.crit;
+  var dmg=raw*(0.88+Math.random()*0.24);
+  dmg*=1-Math.min(0.3,G.stats.root*0.015+gearBonus(G,"power")*0.002);
+  if(BT.pStatus.guard)dmg*=0.5;
+  if(crit)dmg*=1.5;
+  dmg=Math.max(1,Math.round(dmg));
+  G.hp=clamp(G.hp-dmg,0,100);
+  btFloat("me","-"+dmg+(crit?" 暴击":""),crit?"crit":"");
+  btAnim("me","hit");sfx("bad");
+  btLog(label+"打在你身上，气血-"+dmg+(crit?"（暴击！）":"")+(BT.pStatus.guard?"（防御减半）":"")+"。");
+  if(G.hp>0){
+    if(opts.poison&&Math.random()<opts.poison){BT.pStatus.poison=3;btLog("你中毒了（3回合持续掉血，吃清灵丹可解）。");btFloat("me","中毒","heal")}
+    if(opts.burn&&Math.random()<opts.burn){BT.pStatus.burn=2;btLog("你被点燃了（燃烧2回合）。");btFloat("me","燃烧","crit")}
+    if(opts.slow&&Math.random()<opts.slow){BT.pStatus.slow=2;btLog("寒气侵体，你的速度大减（迟缓2回合）。");btFloat("me","迟缓","miss")}
+    if(opts.stun&&Math.random()<opts.stun){BT.pStatus.stun=1;btLog("你被震得僵直（眩晕，下回合无法行动）！");btFloat("me","眩晕","crit")}
+  }else if(itemCount(G,"护身玉佩")>0&&!BT.jadeUsed){
+    BT.jadeUsed=true;G.hp=20;
+    btLog("护身玉佩骤然发烫碎裂，替你挡下致命一击！气血回到20。");
+    btFloat("me","+20 玉佩护主","heal");
+    logAdd("护身玉佩替你挡下致命一击，玉佩上多了一道裂纹。","tiandao");
+  }else{
+    $("btMeSprite").classList.add("down");
+    btDefeat();
+  }
+  return dmg;
+}
+function btDoPlayer(act){
+  if(!BT||BT.result||G.hp<=0)return;
+  var e=BT.enemy;
+  if(BT.pStatus.stun){
+    BT.pStatus.stun=0;
+    btLog("你眩晕未消，这回合无法行动！");btFloat("me","眩晕","miss");
+    return;
+  }
+  var atk=btPlayerAtk();
+  if(act==="attack"){
+    btAnim("me","lunge-r");sfx("battle");
+    RPG.mana=clamp(RPG.mana+6,0,100);
+    btDamageEnemy(atk,"你的攻击",{critBonus:G.spec==="sword"?0.08:0});
+  }else if(act==="guard"){
+    BT.pStatus.guard=1;
+    RPG.mana=clamp(RPG.mana+18,0,100);
+    G.hp=clamp(G.hp+4,0,100);
+    btAnim("me","cast");
+    btLog("你凝神防御：本回合伤害减半，灵力+18，气血+4。");
+    btFloat("me","防御","miss");
+  }else if(act==="flee"){
+    if(Math.random()*100<btFleeRate()){
+      btLog("你抓住空隙，遁光一闪脱离了战斗！");
+      btFloat("me","逃脱","heal");
+      btFlee();
+    }else{
+      btLog("逃跑失败！"+e.name+"封住了退路。");
+      btFloat("me","逃跑失败","miss");
+    }
+  }else if(act.indexOf("spell:")===0){
+    var id=act.slice(6);
+    var sp=btSpells().filter(function(x){return x.id===id})[0];
+    if(!sp)return;
+    if(RPG.mana<sp.mana){btLog("灵力不足，【"+sp.name+"】没能施放出来。");return}
+    RPG.mana-=sp.mana;
+    if(sp.cd)BT.cd[id]=sp.cd+1;
+    btAnim("me","cast");sfx("battle");
+    if(id==="faxiang"){
+      G.hp=clamp(G.hp-8,1,100);
+      btLog("你身后巨型法相显形，巨掌如山压下！（气血-8）");
+    }
+    var opts={};
+    if(id==="sword")opts.critBonus=0.15;
+    if(id==="fire")opts.burn=0.65;
+    if(id==="ice")opts.slow=0.8;
+    if(id==="thunder")opts.stun=0.3;
+    if(id==="faxiang")opts.sure=true;
+    btDamageEnemy(atk*sp.dmg,"【"+sp.name+"】",opts);
+  }else if(act.indexOf("talisman:")===0){
+    var kind=act.slice(9);
+    btAnim("me","cast");sfx("battle");
+    if(kind==="low"){
+      if(!removeItem(G,"低阶符箓",1)){btLog("储物袋里没有低阶符箓。");return}
+      btDamageEnemy(atk*2.3,"低阶符箓",{burn:0.5});
+    }else if(kind==="treasure"){
+      if(!removeItem(G,"符宝",1)){btLog("储物袋里没有符宝。");return}
+      btLog("符宝骤然激发，封印的法宝威能轰然爆发！");
+      btDamageEnemy(atk*4.2,"符宝",{stun:0.4,sure:true});
+    }else{
+      if(G.stones<40){btLog("灵石不足40，激发不了灵符。");return}
+      G.stones-=40;
+      btDamageEnemy(atk*1.9,"灵石激发的灵符",{burn:0.4});
+    }
+  }else if(act.indexOf("pill:")===0){
+    var name=act.slice(5);
+    if(!removeItem(G,name,1)){btLog("储物袋里没有【"+name+"】。");return}
+    btAnim("me","cast");sfx("good");
+    if(name==="回春丹"){G.hp=clamp(G.hp+45,0,100);btLog("服下回春丹，气血+45。");btFloat("me","+45","heal")}
+    else if(name==="清灵丹"){
+      G.hp=clamp(G.hp+20,0,100);BT.pStatus.poison=0;BT.pStatus.burn=0;G.demonFails=0;
+      btLog("服下清灵丹，气血+20，中毒/燃烧解除。");btFloat("me","+20 解毒","heal");
+    }
+    else if(name==="聚气散"){RPG.mana=clamp(RPG.mana+45,0,100);btLog("服下聚气散，灵力+45。");btFloat("me","灵力+45","heal")}
+    else if(name==="黄龙丹"){
+      RPG.mana=100;BT.pStatus.atkUp=3;
+      btLog("服下黄龙丹，灵力全满，攻势大涨（3回合）。");btFloat("me","攻势↑","crit");
+    }
+    else if(name==="辟谷丹"){
+      G.hp=clamp(G.hp+10,0,100);RPG.mana=clamp(RPG.mana+15,0,100);
+      btLog("服下辟谷丹，气血+10，灵力+15。");btFloat("me","+10","heal");
+    }
+  }
+}
+function btEnemyMove(){
+  var e=BT.enemy,name=e.name;
+  if(/毒|蛇|蚣|蜘蛛/.test(name))return {label:name+"的毒牙",mult:1.15,mana:16,opts:{poison:0.6}};
+  if(/火|焰|鸦/.test(name))return {label:name+"的烈焰",mult:1.5,mana:20,opts:{burn:0.55}};
+  if(/雷|鹰/.test(name))return {label:name+"的雷击",mult:1.45,mana:20,opts:{stun:0.25}};
+  if(/冰|寒/.test(name))return {label:name+"的寒气",mult:1.3,mana:18,opts:{slow:0.65}};
+  if(/血/.test(name))return {label:name+"的血煞掌",mult:1.4,mana:18,opts:{},drain:true};
+  if(e.kind==="ghost")return {label:name+"的阴煞噬魂",mult:1.45,mana:20,opts:{slow:0.4}};
+  if(e.kind==="human")return {label:name+"的剑诀",mult:1.5,mana:20,opts:{}};
+  return {label:name+"的扑杀",mult:1.55,mana:16,opts:{}};
+}
+function btDoEnemy(){
+  if(!BT||BT.result||BT.enemy.hp<=0)return;
+  var e=BT.enemy;
+  if(e.status.stun){
+    e.status.stun=0;
+    btLog(e.name+"眩晕未消，这回合无法行动！");btFloat("enemy","眩晕","miss");
+    return;
+  }
+  if(e.charging){
+    e.charging=false;e.status.charge=0;
+    btAnim("enemy","lunge-l");sfx("battle");
+    btLog(e.name+"蓄势已满，雷霆一击！（防御可减半）");
+    btDamagePlayer(e.atk*2.1,e.name+"的蓄势重击",{});
+    return;
+  }
+  var hpFrac=e.hp/e.maxHp;
+  if(hpFrac<0.3&&!e.healed&&e.kind!=="beast"&&Math.random()<0.7){
+    e.healed=true;
+    var heal=Math.round(e.maxHp*0.22);
+    e.hp=clamp(e.hp+heal,0,e.maxHp);
+    btAnim("enemy","cast");
+    btLog(e.name+"服下丹药/运转功法，气血+"+heal+"。");
+    btFloat("enemy","+"+heal,"heal");
+    return;
+  }
+  var move=btEnemyMove();
+  var useSpecial=BT.round>=2&&e.mana>=move.mana&&Math.random()<0.38;
+  if(!useSpecial&&BT.round>=2&&e.ratio>=0.9&&Math.random()<0.16){
+    e.charging=true;e.status.charge=1;
+    btAnim("enemy","cast");
+    btLog(e.name+"开始蓄势——下一回合将是重击！（用防御或速战速决）");
+    btFloat("enemy","蓄势！","crit");
+    return;
+  }
+  btAnim("enemy","lunge-l");sfx("battle");
+  if(useSpecial){
+    e.mana-=move.mana;
+    var dealt=btDamagePlayer(e.atk*move.mult,move.label,move.opts);
+    if(move.drain&&dealt>0&&!BT.result){
+      var back=Math.round(dealt*0.5);
+      e.hp=clamp(e.hp+back,0,e.maxHp);
+      btLog(e.name+"吸走你的气血，回复 "+back+"。");
+      btFloat("enemy","+"+back,"heal");
+    }
+  }else{
+    var label=e.kind==="human"?e.name+"的攻击":e.kind==="ghost"?e.name+"的阴气侵袭":e.name+"的撕咬";
+    btDamagePlayer(e.atk,label,{});
+  }
+}
+function btPetAssist(){
+  if(!BT||BT.result||!G.pet||BT.enemy.hp<=0||G.hp<=0)return;
+  if(Math.random()>0.4)return;
+  var pet=G.pet;
+  if(pet==="灵目鼠"){
+    G.hp=clamp(G.hp+6,0,100);
+    btLog("灵宠【灵目鼠】叼来一株灵草，你气血+6。");
+    btFloat("me","+6 灵宠","heal");
+  }else{
+    var dmg=Math.round(btPlayerAtk()*(pet==="噬金虫"?0.55:0.4)*(1+((G.petLevel||1)-1)*0.08));
+    BT.enemy.hp-=dmg;
+    btLog("灵宠【"+pet+"】扑上去助战，造成 "+dmg+" 点伤害。");
+    btFloat("enemy","-"+dmg+" 灵宠","");
+    btAnim("enemy","hit");
+    if(BT.enemy.hp<=0){$("btEnemySprite").classList.add("down");btVictory()}
+  }
+}
+function btEndRound(){
+  if(!BT||BT.result)return;
+  var e=BT.enemy;
+  /* 状态持续伤害 */
+  if(e.status.poison&&e.hp>0){
+    var pd=Math.max(2,Math.round(e.maxHp*0.045));
+    e.hp-=pd;btLog(e.name+"毒发，气血-"+pd+"。");btFloat("enemy","-"+pd+" 毒","heal");
+    if(e.hp<=0){$("btEnemySprite").classList.add("down");btVictory();return}
+  }
+  if(e.status.burn&&e.hp>0){
+    var bd=Math.max(2,Math.round(e.maxHp*0.05));
+    e.hp-=bd;btLog(e.name+"被火焰灼烧，气血-"+bd+"。");btFloat("enemy","-"+bd+" 燃","crit");
+    if(e.hp<=0){$("btEnemySprite").classList.add("down");btVictory();return}
+  }
+  if(BT.pStatus.poison&&G.hp>0){
+    var ppd=5;G.hp=clamp(G.hp-ppd,0,100);
+    btLog("你毒发，气血-"+ppd+"。");btFloat("me","-"+ppd+" 毒","heal");
+    if(G.hp<=0){btDefeat();return}
+  }
+  if(BT.pStatus.burn&&G.hp>0){
+    var pbd=6;G.hp=clamp(G.hp-pbd,0,100);
+    btLog("火焰灼烧着你，气血-"+pbd+"。");btFloat("me","-"+pbd+" 燃","crit");
+    if(G.hp<=0){btDefeat();return}
+  }
+  ["poison","burn","slow","atkUp"].forEach(function(k){
+    if(e.status[k]>0)e.status[k]--;
+    if(BT.pStatus[k]>0)BT.pStatus[k]--;
+  });
+  BT.pStatus.guard=0;
+}
+function btVictory(){
+  if(BT.result)return;
+  var e=BT.enemy,cb=BT.cb,ctx=BT.ctx;
+  G.wins=(G.wins||0)+1;
+  var loot=Math.round((cb.lootS||0)*(1+REALMS[G.realm].tier*0.7)*worldMod(G).loot);
+  var exp=Math.round(3+e.ratio*5);
+  G.stones+=loot;gainCult(exp);
+  if(G.pet){G.petExp=(G.petExp||0)+1;if(typeof checkPetLevel==="function")checkPetLevel()}
+  var lines=[];
+  if(ctx.source==="event"&&ctx.ch&&ctx.ch.ok)lines.push(ctx.ch.ok);
+  else if(ctx.source==="monster")lines.push("你斩退了"+e.name+"，在它巢穴边搜到一袋灵石。");
+  else if(ctx.source==="npc")lines.push(e.name+"倒在你的剑下。魔名+20，通缉大涨，正道不会放过你——去坊市可花灵石消通缉。");
+  var extra="";
+  if(cb.lootI){addItem(G,cb.lootI,1);extra+="，得【"+cb.lootI+"】"}
+  if(cb.lootRep){G.rep+=cb.lootRep;extra+="，声望+"+cb.lootRep}
+  if(cb.lootContrib){G.contrib+=cb.lootContrib;extra+="，宗门贡献+"+cb.lootContrib}
+  if(ctx.source==="monster"){
+    G.kills=(G.kills||0)+1;
+    RPG.monsters=RPG.monsters.filter(function(x){return x!==ctx.monster});
+    RPG.respawnAt=performance.now()+9000;
+    if(!cb.lootI&&Math.random()<0.3){addItem(G,"灵草",1);extra+="，得【灵草】"}
+  }
+  if(ctx.source==="npc"){
+    var n=ctx.npc;
+    RPG.npcs=RPG.npcs.filter(function(x){return x!==n});
+    if(G.deadNpcs.indexOf(n.name)<0)G.deadNpcs.push(n.name);
+    G.demonRep=(G.demonRep||0)+20;
+    G.wanted=Math.min(5,(G.wanted||0)+(ctx.inTown?2:1));
+    extra+="，魔名+20，通缉升至"+G.wanted+"星";
+    updateWanted();
+  }
+  lines.push("经验（修为）+"+exp+"，灵石+"+loot+extra+"。");
+  lines.push("历经 "+BT.round+" 回合，你还剩气血 "+Math.ceil(G.hp)+"。");
+  sfx("coin");
+  auditAdd("回合战斗胜【"+e.name+"】"+BT.round+"回合，灵石+"+loot+"，修为+"+exp);
+  logAdd("<b>战斗胜利："+esc(e.name)+"</b> "+esc(lines[0])+" 灵石+"+loot+"，修为+"+exp+esc(extra)+"。","good");
+  BT.result={kind:"win",ok:true,title:"胜 利",lines:lines};
+}
+function btDefeat(){
+  if(BT.result)return;
+  var e=BT.enemy,ctx=BT.ctx;
+  G.losses=(G.losses||0)+1;
+  var deadly=e.ratio>=2.2;
+  var lines=[];
+  if(deadly){
+    G.hp=0;
+    lines.push(e.name+"太强了，你拼尽全力仍倒在血泊里……");
+    lines.push("（敌势远超于你，此战败北即身死。日后遇强敌，先逃跑或备好符箓丹药。）");
+    auditAdd("回合战斗败亡【"+e.name+"】"+BT.round+"回合");
+    logAdd("<b>你败给了"+esc(e.name)+"，气血耗尽……</b>","bad");
+    BT.result={kind:"death",ok:false,title:"身 死",lines:lines};
+  }else{
+    var lost=Math.min(G.stones,Math.round(30+Math.random()*60+e.ratio*20));
+    G.stones-=lost;G.hp=8;
+    if(ctx.source==="event"&&ctx.ch&&ctx.ch.fail)lines.push(ctx.ch.fail);
+    else lines.push(e.name+"太凶，你重伤退走，捡回一条命。");
+    lines.push("重伤败北：气血只剩8"+(lost?"，被抢/散落灵石"+lost:"")+"。找地方入定调息，或吃回春丹。");
+    auditAdd("回合战斗败【"+e.name+"】"+BT.round+"回合，失灵石"+lost);
+    logAdd("<b>战斗败北："+esc(e.name)+"</b> "+esc(lines[0])+" 气血剩8"+(lost?"，灵石-"+lost:"")+"。","bad");
+    BT.result={kind:"lose",ok:false,title:"败 北",lines:lines};
+  }
+  sfx("bad");
+}
+function btFlee(){
+  if(BT.result)return;
+  var e=BT.enemy,ctx=BT.ctx;
+  var lines=["你脱离了与"+e.name+"的战斗，保住性命。"];
+  if(ctx.source==="event")lines.push("这一战没打成，机缘也随之错过。");
+  lines.push("历经 "+BT.round+" 回合，你还剩气血 "+Math.ceil(G.hp)+"。");
+  auditAdd("回合战斗逃离【"+e.name+"】"+BT.round+"回合");
+  logAdd("你逃离了与<b>"+esc(e.name)+"</b>的战斗。");
+  BT.result={kind:"flee",ok:false,title:"脱 身",lines:lines};
+}
+function btShowResult(){
+  if(!BT||!BT.result)return;
+  BT.phase="over";btRender();btRenderMenu();
+  var r=BT.result;
+  $("btResultTitle").textContent=r.title;
+  $("btResultBox").className="bt-result-box "+(r.kind==="win"?"win":r.kind==="flee"?"":"lose");
+  $("btResultBody").innerHTML=r.lines.map(function(l,i){
+    return "<p"+(i===r.lines.length-2&&r.kind==="win"?' class="bt-loot"':"")+">"+esc(l)+"</p>";
+  }).join("");
+  $("btContinue").textContent=r.kind==="death"?"……":"继续探索";
+  $("btResult").classList.remove("hidden");
+  var c=$("btContinue");
+  c.onclick=btClose;
+  if(c.focus)c.focus();
+}
+function btClose(){
+  if(!BT)return;
+  var ctx=BT.ctx,r=BT.result||{kind:"flee",ok:false};
+  var enemyName=BT.enemy.name;
+  BT=null;
+  pendingChoice=null;
+  $("battleScene").classList.add("hidden");
+  $("btResult").classList.add("hidden");
+  document.body.classList.remove("in-battle");
+  RPG.cool=6;
+  /* 逃跑/败北后把玩家推离怪物，避免立刻再被缠上 */
+  if(ctx.source==="monster"&&ctx.monster&&r.kind!=="win"){
+    var m=ctx.monster;
+    var dx=RPG.px-m.x,dy=RPG.py-m.y,dl=Math.hypot(dx,dy)||1;
+    var ent={x:RPG.px,y:RPG.py,fly:RPG.flying};
+    rpgTryMove(ent,dx/dl*1.6,dy/dl*1.6);
+    RPG.px=ent.x;RPG.py=ent.y;
+    m.tx=m.x;m.ty=m.y;m.wait=2;
+  }
+  if(r.kind==="death"){
+    G.deathContext="战死沙场";
+    checkHpDeath();
+    afterAction();
+    return;
+  }
+  if(ctx.arcKey&&G.npcArcs&&G.npcArcs[ctx.arcKey]){
+    G.npcArcs[ctx.arcKey].step++;
+    var arc=NPC_ARCS[ctx.arcKey];
+    if(G.npcArcs[ctx.arcKey].step>=arc.steps.length)
+      logAdd("<b>人物线完成："+arc.role+"【"+esc(arc.name)+"】。这一段因果，圆满了。</b>","tiandao");
+    auditAdd("人物线【"+arc.name+"】推进至"+G.npcArcs[ctx.arcKey].step+"/4");
+  }
+  afterAction();
+  if(ctx.secretRun&&G.alive&&!(ctx.ch&&ctx.ch.secretEnd))advanceSecret(ctx.secretRun,r.ok);
+  if(ctx.nestRun&&G.alive&&!(ctx.ch&&ctx.ch.nestEnd))advanceNest(ctx.nestRun,r.ok);
+  if(ctx.source==="npc"&&ctx.inTown&&(G.wanted||0)>=2&&r.kind==="win"&&Math.random()<0.65){
+    setTimeout(function(){if(G&&G.alive&&!pendingChoice&&!BT)triggerPursuit()},900);
+  }
   renderGame();
-  var cbEl=$("choiceBox");
-  if(cbEl&&cbEl.scrollIntoView&&window.innerWidth>820)setTimeout(function(){cbEl.scrollIntoView({behavior:"smooth",block:"nearest"})},60);
 }
 
 
@@ -4143,7 +4902,7 @@ function triggerPursuit(){
   var ev={title:"正道追捕 · 通缉"+w+"星",
    text:"剑光破空！正道修士拦住去路：『魔头，通缉令在此，还不束手就擒！』",
    choices:[
-    {t:"迎战追捕者",hint:"战斗判定",cb:{name:"正道追捕修士",power:38+w*16,lootS:120+w*60,lootI:"低阶符箓"},ok:"你击退追捕者，扬长而去。通缉令上，你的赏格又涨了。",fail:"追捕者剑法凌厉，你重伤遁走，灵石被搜走大半。"},
+    {t:"迎战追捕者",hint:"回合战斗",cb:{name:"正道追捕修士",power:38+w*16,lootS:120+w*60,lootI:"低阶符箓"},ok:"你击退追捕者，扬长而去。通缉令上，你的赏格又涨了。",fail:"追捕者剑法凌厉，你重伤遁走，灵石被搜走大半。"},
     {t:"遁走逃命",hint:"根骨判定",ch:58,ck:"root",ok:"你施展遁术钻进山林，追捕者失了踪迹。",fx:{c:4},fail:"一道剑光追上，划开你的后背。",ffx:{h:-28}},
     {t:"花钱消灾",hint:"需"+(150*w)+"灵石",cost:150*w,ch:100,ok:"你塞上一袋灵石，对方睁一只眼闭一只眼。通缉减轻一星。",fx:{wanted:-1},fail:"",ffx:{}}
    ]};
@@ -4155,7 +4914,7 @@ function triggerEnemyAmbush(who){
   var ev={title:"仇敌伏击",
    text:"林间杀气骤起——"+name+"带人埋伏已久：『今日，了结恩怨！』",
    choices:[
-    {t:"迎战仇敌",hint:"战斗判定",cb:{name:name,power:42,lootS:160},ok:"你击溃伏击，"+name+"狼狈退走，恩怨暂结。",fail:"对方有备而来，你重伤突围。"},
+    {t:"迎战仇敌",hint:"回合战斗",cb:{name:name,power:42,lootS:160},ok:"你击溃伏击，"+name+"狼狈退走，恩怨暂结。",fail:"对方有备而来，你重伤突围。"},
     {t:"遁走",hint:"气运判定",ch:55,ck:"luck",ok:"你借地形甩脱追兵。",fx:{c:3},fail:"背上挨了一刀才逃掉。",ffx:{h:-30}}
    ]};
   showEvent(ev,false);
@@ -4284,7 +5043,7 @@ function npcsAtNode(n){
 }
 
 /* ================= RPG 场景引擎（借鉴 RPG-JS 的系统划分，原生 Canvas 实现，单文件） =================
-   地图=等距像素场景 / 事件=奇遇抉择 / 对话=NPC / 物品=储物袋 / 技能=临阵谋略+法相 /
+   地图=等距像素场景 / 事件=奇遇抉择 / 对话=NPC / 物品=储物袋 / 技能=回合战斗指令+法相 /
    战斗=遇怪触发 / 存档=旧存档兼容转入 / GUI=宣纸牌匾+任务追踪 / 手机控制=虚拟摇杆+点地移动 */
 var RPG_W=26,RPG_H=18;
 var RPG={nodeId:null,px:13,py:11,dir:1,walk:0,moving:false,keys:{},joyX:0,joyY:0,joyOn:false,
@@ -4512,6 +5271,23 @@ function rpgTalkNpc(npc){
   if(!G.alive){toast("角色已陨落");return}
   if(npc.kind==="func"){sfx("talk");rpgAct(npc.act);return}
   if(npc.foe){sfx("battle");triggerEnemyAmbush(npc.name);return}
+  ensureDefaults(G);
+  if(!G.peace){
+    sfx("battle");
+    showEvent({title:"敌对模式 · "+npc.name,
+      text:npc.name+"（"+(npc.role||"路人")+"）就在面前。敌对模式下，你可以向他挑战——赢了搜刮灵石，输了重伤；出手就会涨魔名，城镇里还会涨通缉。",
+      choices:[
+        {t:"挑战"+npc.name,hint:"回合战斗",cb:{name:npc.name,power:Math.round(6+G.realm*3.5),lootS:30+Math.floor(Math.random()*70)},
+         ok:"你击倒了"+npc.name+"。",fail:npc.name+"比你想的能打，你重伤退走。"},
+        {t:"还是好好说话",hint:"对话",ch:100,ok:"你收起敌意，与"+npc.name+"攀谈起来。",fx:{},fail:"",ffx:{}}
+      ]},false);
+    /* 挑战走 NPC 战斗结算（魔名/通缉/死亡名单），不用事件结算 */
+    var _npc=npc;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-choice]"),function(b){
+      if(b.getAttribute("data-choice")==="0")b.onclick=function(){pendingChoice=null;$("choiceBox").innerHTML="";startNpcBattle(_npc)};
+    });
+    return;
+  }
   sfx("talk");
   if(npc.nkind==="rel"){openDialogue(npc.idx);return}
   var pool=NPC_POOL.filter(function(x){return x[0]===npc.name})[0];
@@ -4539,23 +5315,10 @@ function rpgInteract(){
   if(t.kind==="npc"||t.kind==="func"){rpgTalkNpc(t);return}
   if(t.kind==="spot"){sfx("click");rpgAct(t.act);return}
 }
-function rpgMonsterBattle(m){
-  RPG.cool=7;
-  RPG.monsters=RPG.monsters.filter(function(x){return x!==m});
-  RPG.respawnAt=performance.now()+9000;
-  sfx("battle");
-  logAdd("<b>野外遇怪："+esc(m.name)+"拦住去路！</b>","bad");
-  showEvent({title:"遇怪 · "+m.name,
-    text:m.name+"从林影里扑出，獠牙带腥风。退一步海阔天空，迎上去就是一场恶战。",
-    choices:[
-      {t:"迎战"+m.name,hint:"战斗判定 · 胜得灵石",cb:{name:m.name,power:m.power,lootS:40+Math.round(m.power*1.6),lootI:m.power>=22?"妖丹":null},
-       ok:"你斩退"+m.name+"，在它巢穴边搜到一袋灵石。",fail:m.name+"太凶，你负伤退走，灵石也被叼走一袋。"},
-      {t:"绕路避开",hint:"气运判定",ch:72,ck:"luck",ok:"你屏息绕开，"+m.name+"没察觉，继续打盹。",fx:{c:3},fail:"踩断枯枝！"+m.name+"追上来挠了你一爪才罢休。",ffx:{h:-16}}
-    ]},false);
-}
+function rpgMonsterBattle(m){startMonsterBattle(m)}
 /* ---- 主循环 ---- */
 function rpgBusy(){
-  return !G||!G.alive||!!pendingChoice||$("modalMask").classList.contains("open")||$("game").classList.contains("hidden");
+  return !G||!G.alive||!!pendingChoice||(typeof btActive==="function"&&btActive())||$("modalMask").classList.contains("open")||$("game").classList.contains("hidden");
 }
 function rpgStartLoop(){
   if(RPG.raf)return;
@@ -4642,7 +5405,7 @@ function rpgUpdate(dt,now){
     var mdx=RPG.px-m.x,mdy=RPG.py-m.y,md=Math.hypot(mdx,mdy);
     if(m.atkCd>0)m.atkCd-=dt;
     var slowF=(m.slowUntil&&now<m.slowUntil)?0.45:1;
-    if(md<0.85&&!RPG.flying&&m.atkCd<=0){monsterHitPlayer(m,now)}
+    if(md<0.95&&!RPG.flying&&RPG.cool<=0){rpgMonsterBattle(m);break}
     if(md<4.2&&RPG.cool<=0){
       rpgTryMove(m,mdx/(md||1)*1.35*slowF*dt,mdy/(md||1)*1.35*slowF*dt);
       m.dir=mdx>0?1:-1;m.walk+=dt*10;
@@ -5079,19 +5842,6 @@ function rpgDraw(now){
       ctx.fillRect(0,fy2,cssW,cssH/9);
     }
   }
-  /* 法术弹道 */
-  RPG.projectiles.forEach(function(pr){
-    var tc2=P(pr.x,pr.y,tw*0.55);
-    ctx.fillStyle=pr.color;
-    ctx.fillRect(tc2[0]-6,tc2[1]-6,12,12);
-    ctx.fillStyle="#fff6dd";ctx.fillRect(tc2[0]-3,tc2[1]-3,6,6);
-    ctx.fillStyle=pr.color;
-    ctx.globalAlpha=0.45;
-    ctx.fillRect(tc2[0]-pr.vx*2.2-4,tc2[1]+pr.vy*1.1-4,8,8);
-    ctx.globalAlpha=0.22;
-    ctx.fillRect(tc2[0]-pr.vx*4.4-3,tc2[1]+pr.vy*2.2-3,6,6);
-    ctx.globalAlpha=1;
-  });
   /* 飘字 */
   RPG.floaters.forEach(function(fl){
     var fc2=P(fl.x,fl.y,tw*0.95+fl.rise);
@@ -5307,7 +6057,7 @@ function showNestWave(run){
         run.wave===1?"铁背妖熊人立而起，熊掌拍碎了半块岩石。巢穴深处，兽王的呼吸声如闷雷。":
         "兽王缓缓走出阴影，额间一撮金毛——这是巢穴的主人，杀了它，巢穴宝藏归你。",
    choices:[
-    {t:"迎战"+names[run.wave].split("·")[1],hint:"战斗判定",cb:{name:names[run.wave],power:power,lootS:80+run.wave*70,lootI:run.wave===2?"妖丹":null},ok:"你斩杀了第"+(run.wave+1)+"波妖兽，巢穴深处传来骚动。",fail:"妖兽太凶，你被逼出巢穴，收获打了折扣。"},
+    {t:"迎战"+names[run.wave].split("·")[1],hint:"回合战斗",cb:{name:names[run.wave],power:power,lootS:80+run.wave*70,lootI:run.wave===2?"妖丹":null},ok:"你斩杀了第"+(run.wave+1)+"波妖兽，巢穴深处传来骚动。",fail:"妖兽太凶，你被逼出巢穴，收获打了折扣。"},
     {t:"见好就收，撤退",hint:"保住已得收获",ch:100,nestEnd:true,ok:"你带着已得收获退出巢穴。留得青山在。",fx:{s:run.cleared*50},fail:"",ffx:{}}
    ]};
   showEvent(ev,false);
@@ -5356,7 +6106,7 @@ function tryPromote(){
 }
 
 
-/* ================= 全屏场景系统：灵气 / 天气 / 昼夜 / 入定 / 御剑 / 实时术法 / 和平敌对 ================= */
+/* ================= 全屏场景系统：灵气 / 天气 / 昼夜 / 入定 / 御剑 / 迎战 / 和平敌对 ================= */
 var AURA_BY_NODE={dongfu:150,huangfeng:135,mijing:160,dashan:125,chaohui:110,yewai:105,luanshi:90,qingniu:85,linyuan:95,ducheng:80,yucun:100};
 function auraOf(node){
   var base=AURA_BY_NODE[node.id]||100;
@@ -5394,6 +6144,7 @@ function floater(x,y,text,color){RPG.floaters.push({x:x,y:y,text:text,color:colo
 
 /* ---- 入定：原地打坐，时间加速，寿元照常流逝 ---- */
 function toggleMeditate(){
+  if(typeof btActive==="function"&&btActive()){toast("战斗中不能入定");return}
   if(!G||!G.alive){toast("角色已陨落");return}
   if(pendingChoice){toast("先做出眼前的抉择");return}
   if(RPG.meditate){stopMeditate("收功起身，入定结束");return}
@@ -5446,6 +6197,7 @@ function meditateTick(dt){
 /* ---- 御剑飞行 ---- */
 function canFly(){return G&&G.realm>=7}
 function toggleFly(){
+  if(typeof btActive==="function"&&btActive()){toast("战斗中不能御剑，先打完或逃跑");return}
   if(!G||!G.alive){toast("角色已陨落");return}
   if(RPG.flying){RPG.flying=false;toast("收剑落地");hudSync();return}
   if(!canFly()){toast("御剑需炼气七层（现"+REALMS[G.realm].name+"），先入定/闭关涨修为");return}
@@ -5460,12 +6212,12 @@ function togglePeace(){
   if(!G||!G.alive)return;
   ensureDefaults(G);
   G.peace=!G.peace;
-  if(G.peace)toast("和平模式：术法只打怪物，不误伤路人");
-  else toast("敌对模式：术法可伤路人——伤人涨通缉与魔名，城镇里会被追捕");
+  if(G.peace)toast("和平模式：只与怪物战斗，不伤路人");
+  else toast("敌对模式：可挑战路人——伤人涨通缉与魔名，城镇里会被追捕");
   sfx("click");save();hudSync();
 }
 
-/* ---- 实时术法 ---- */
+/* ---- 术法（回合战斗中使用） ---- */
 var SPELLS=[
  {id:"sword",name:"剑气",key:"1",cd:0.8,mana:6,range:6.5,dmg:1,color:"#dfe9ee",req:0,reqText:"",desc:"凝气成剑，指向最近的敌人。"},
  {id:"fire",name:"火球符",key:"2",cd:2.2,mana:14,range:6,dmg:1.9,color:"#d96a3a",req:3,reqText:"炼气三层",desc:"符火爆开，伤害高。"},
@@ -5478,112 +6230,8 @@ function spellUnlocked(sp){
   if(sp.id==="ice"&&G.spirit&&G.spirit.elements&&G.spirit.elements.indexOf("冰")>=0&&G.realm>=3)return true;
   return false;
 }
-function castSpell(id){
-  if(!G||!G.alive||pendingChoice)return;
-  var sp=SPELLS.filter(function(x){return x.id===id})[0];
-  if(!sp)return;
-  if(!spellUnlocked(sp)){toast("【"+sp.name+"】需"+sp.reqText+"（现"+REALMS[G.realm].name+"）");return}
-  var now=performance.now();
-  if(RPG.spellCd[id]&&now<RPG.spellCd[id])return;
-  if(RPG.mana<sp.mana){toast("灵力不足（需"+sp.mana+"），入定可快速恢复");return}
-  ensureDefaults(G);
-  var targets=RPG.monsters.slice();
-  if(!G.peace)targets=targets.concat(RPG.npcs);
-  var best=null,bestD=sp.range;
-  targets.forEach(function(t){
-    var d=Math.hypot(t.x-RPG.px,t.y-RPG.py);
-    if(d<bestD){bestD=d;best=t}
-  });
-  if(!best){
-    if(now-RPG.castWarnAt>1600){
-      RPG.castWarnAt=now;
-      toast(G.peace?"附近没有怪物（和平模式不打路人，右上可切换敌对）":"附近没有可攻击的目标");
-    }
-    return;
-  }
-  if(RPG.meditate)stopMeditate("");
-  RPG.mana-=sp.mana;
-  RPG.spellCd[id]=now+sp.cd*1000;
-  RPG.dir=best.x>=RPG.px?1:-1;
-  var dx=best.x-RPG.px,dy=best.y-RPG.py,dl=Math.hypot(dx,dy)||1;
-  RPG.projectiles.push({x:RPG.px,y:RPG.py,vx:dx/dl*11,vy:dy/dl*11,target:best,spell:sp,life:1.6});
-  sfx("battle");hudSync();
-}
-function spellDamage(sp){
-  return Math.max(2,(10+playerPower(G)*0.55)*sp.dmg*(0.85+Math.random()*0.3));
-}
-function hitMonster(m,sp){
-  var dmg=Math.round(spellDamage(sp));
-  m.hp-=dmg;
-  if(sp.id==="ice")m.slowUntil=performance.now()+2600;
-  floater(m.x,m.y,"-"+dmg,sp.color);
-  if(m.hp>0)return;
-  RPG.monsters=RPG.monsters.filter(function(x){return x!==m});
-  RPG.respawnAt=performance.now()+9000;
-  G.kills=(G.kills||0)+1;G.wins=(G.wins||0)+1;
-  var loot=20+Math.round(m.power*2.2);
-  G.stones+=loot;
-  var extra="";
-  if(Math.random()<0.3){addItem(G,m.power>=22?"妖丹":"灵草",1);extra="，得【"+(m.power>=22?"妖丹":"灵草")+"】"}
-  floater(m.x,m.y,"灵石+"+loot,"#e3c566");
-  logAdd("你以【"+sp.name+"】斩杀"+esc(m.name)+"，灵石+"+loot+extra+"。","good");
-  auditAdd("实时战斗斩杀【"+m.name+"】，灵石+"+loot);
-  checkGoals();save();renderGame();
-}
-function hitNpc(n,sp){
-  var dmg=Math.round(spellDamage(sp));
-  n.hp-=dmg;n.hitAt=performance.now();
-  floater(n.x,n.y,"-"+dmg,"#d98a76");
-  ensureDefaults(G);
-  var node=currentNode();
-  var inTown=node.cat==="village"||node.cat==="market"||node.cat==="sect";
-  if(!n._accused){
-    n._accused=1;
-    G.demonRep=(G.demonRep||0)+8;
-    if(inTown)G.wanted=Math.min(5,(G.wanted||0)+1);
-    logAdd("<b>你出手伤了"+esc(n.name)+"！魔名+8"+(inTown?"，通缉+1星（现"+G.wanted+"星）":"")+"。"+(inTown?"街上有人喊：『快报官！』":"")+"</b>","bad");
-    auditAdd("敌对模式伤人【"+n.name+"】");
-    updateWanted();
-  }
-  if(n.nkind==="rel"&&G.relations[n.idx])G.relations[n.idx].aff=clamp(G.relations[n.idx].aff-25,-100,100);
-  if(n.hp<=0){
-    RPG.npcs=RPG.npcs.filter(function(x){return x!==n});
-    if(G.deadNpcs.indexOf(n.name)<0)G.deadNpcs.push(n.name);
-    G.demonRep=(G.demonRep||0)+20;
-    G.wanted=Math.min(5,(G.wanted||0)+(inTown?2:1));
-    var loot=30+Math.floor(Math.random()*70);
-    G.stones+=loot;
-    logAdd("<b>"+esc(n.name)+"死在你的【"+sp.name+"】之下。魔名+20，通缉升至"+G.wanted+"星，搜得灵石"+loot+"。正道不会放过你——去坊市可花灵石消通缉。</b>","bad");
-    auditAdd("敌对模式杀人【"+n.name+"】，通缉"+G.wanted+"星");
-    updateWanted();
-    save();renderGame();
-    if(inTown&&G.wanted>=2&&Math.random()<0.65)setTimeout(function(){if(G&&G.alive&&!pendingChoice)triggerPursuit()},900);
-  }else{
-    save();hudSync();
-  }
-}
-function monsterHitPlayer(m,now){
-  m.atkCd=1.6;
-  var dmg=Math.max(1,Math.round(clamp(1.2+m.power*0.16-REALMS[G.realm].tier*1.5,1,14)*(0.85+Math.random()*0.3)));
-  G.hp=clamp(G.hp-dmg,0,100);
-  floater(RPG.px,RPG.py,"气血-"+dmg,"#d98a76");
-  if(RPG.meditate)stopMeditate(m.name+"扑上来，入定被打断！");
-  var dx=RPG.px-m.x,dy=RPG.py-m.y,dl=Math.hypot(dx,dy)||1;
-  var ent={x:RPG.px,y:RPG.py,fly:RPG.flying};
-  rpgTryMove(ent,dx/dl*0.55,dy/dl*0.55);
-  RPG.px=ent.x;RPG.py=ent.y;
-  sfx("bad");hudSync();
-  if(G.hp<=0){
-    G.deathContext="葬身兽口";
-    logAdd("<b>"+esc(m.name)+"扑倒了你……</b>","bad");
-    checkHpDeath();save();renderGame();
-  }else if(G.hp<=22&&Math.random()<0.5){
-    toast("气血危险！御剑拉开距离，或点行囊吃回春丹");
-  }
-  save();
-}
-
-/* ---- 每帧 HUD / 时钟 / 弹道 ---- */
+function castSpell(id){challengeNearest()}
+/* ---- 每帧 HUD / 时钟 ---- */
 function hudTick(dt,now,busy){
   if(!G||!G.alive)return;
   if(!busy){
@@ -5596,21 +6244,6 @@ function hudTick(dt,now,busy){
       if(RPG.mana<=0){RPG.mana=0;RPG.flying=false;toast("灵力耗尽，被迫落地。入定恢复灵力");hudSync()}
     }
     if(RPG.meditate)meditateTick(dt);
-  }
-  for(var i=RPG.projectiles.length-1;i>=0;i--){
-    var pr=RPG.projectiles[i];
-    pr.life-=dt;
-    var t=pr.target;
-    var alive=t&&(t.kind==="monster"?RPG.monsters.indexOf(t)>=0:RPG.npcs.indexOf(t)>=0);
-    if(!alive||pr.life<=0){RPG.projectiles.splice(i,1);continue}
-    var dx=t.x-pr.x,dy=t.y-pr.y,dl=Math.hypot(dx,dy);
-    if(dl<0.55){
-      RPG.projectiles.splice(i,1);
-      if(t.kind==="monster")hitMonster(t,pr.spell);else hitNpc(t,pr.spell);
-      continue;
-    }
-    pr.vx=dx/dl*11;pr.vy=dy/dl*11;
-    pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;
   }
   for(var j=RPG.floaters.length-1;j>=0;j--){
     var fl=RPG.floaters[j];
@@ -5642,39 +6275,24 @@ function hudSync(){
 }
 function renderSpellBar(){
   var bar=$("spellBar");if(!bar||!G)return;
-  var now=performance.now();
   if(!bar._built){
     bar._built=1;
-    bar.innerHTML=SPELLS.map(function(sp){
-      return '<button type="button" data-spell="'+sp.id+'" title="'+esc(sp.desc)+'">'+sp.name+'<small>'+sp.key+" · 灵力"+sp.mana+'</small><span class="cdmask"></span></button>';
-    }).join("");
-    Array.prototype.forEach.call(bar.querySelectorAll("[data-spell]"),function(b){
-      b.onclick=function(){castSpell(b.getAttribute("data-spell"))};
-    });
+    bar.innerHTML='<button type="button" id="challengeBtn" title="挑战最近的怪物，进入回合制战斗">迎战<small>回合战斗</small></button>';
+    bar.querySelector("#challengeBtn").onclick=function(){challengeNearest()};
   }
-  Array.prototype.forEach.call(bar.querySelectorAll("[data-spell]"),function(b){
-    var sp=SPELLS.filter(function(x){return x.id===b.getAttribute("data-spell")})[0];
-    var unlocked=spellUnlocked(sp);
-    b.classList.toggle("locked",!unlocked);
-    var small=b.querySelector("small");
-    if(small)small.textContent=unlocked?(sp.key+" · 灵力"+sp.mana):("需"+sp.reqText);
-    var mask=b.querySelector(".cdmask");
-    var remain=RPG.spellCd[sp.id]?Math.max(0,RPG.spellCd[sp.id]-now):0;
-    if(mask)mask.style.height=(remain>0?Math.round(remain/(sp.cd*1000)*100):0)+"%";
-  });
 }
 function openSpells(){
   if(!G)return;
   ensureDefaults(G);
   var au=auraOf(currentNode());
-  var html="<h2>术法</h2><p class='hint'>点右侧术法栏或按 1~4 施放，自动指向最近的敌人。灵力 "+Math.floor(RPG.mana)+"/100，入定恢复最快。此地灵气"+au.label+"（"+au.value+"），入定收益随灵气涨。</p>"+
+  var html="<h2>术法</h2><p class='hint'>术法在回合制战斗的「术法」指令里施放。灵力 "+Math.floor(RPG.mana)+"/100，入定恢复最快。此地灵气"+au.label+"（"+au.value+"），入定收益随灵气涨。点右侧「迎战」或碰到怪物即可开战。</p>"+
    SPELLS.map(function(sp){
      var un=spellUnlocked(sp);
      return '<div class="shop-item"><div class="si-main"><b>'+sp.name+'</b> <span class="own">键 '+sp.key+" · 灵力"+sp.mana+" · 冷却"+sp.cd+"秒</span><p>"+esc(sp.desc)+"</p></div>"+
       '<span class="price">'+(un?"已习得":"需"+sp.reqText)+"</span>"+
-      '<button class="btn small" data-cast="'+sp.id+'"'+(un?"":" disabled")+'>施放</button></div>';
+      '<button class="btn small" data-cast="'+sp.id+'">迎战</button></div>';
    }).join("")+
-   '<div class="shop-item"><div class="si-main"><b>'+(G.peace?"和平模式":"敌对模式")+'</b><p>'+(G.peace?"术法只打怪物，不误伤路人。":"术法可伤路人：伤人魔名+8、城镇通缉+1星；杀人魔名+20、通缉大涨，会被正道追捕。坊市可花灵石消通缉。")+'</p></div><button class="btn small" id="spPeace">切换</button></div>'+
+   '<div class="shop-item"><div class="si-main"><b>'+(G.peace?"和平模式":"敌对模式")+'</b><p>'+(G.peace?"只与怪物战斗，不伤路人。":"可挑战路人：出手魔名+8、城镇通缉+1星；杀人魔名+20、通缉大涨，会被正道追捕。坊市可花灵石消通缉。")+'</p></div><button class="btn small" id="spPeace">切换</button></div>'+
    '<div class="shop-item"><div class="si-main"><b>御剑飞行</b><p>'+(canFly()?"速度大增、无视地形、赶路减半，持续耗灵力。怪物打不到天上的你。":"炼气七层解锁（现"+REALMS[G.realm].name+"）。")+'</p></div><button class="btn small" id="spFly">'+(RPG.flying?"落地":"御剑")+"</button></div>"+
    '<div class="shop-item"><div class="si-main"><b>入定</b><p>原地打坐，1秒约3天：涨修为、回气血灵力，寿元照常流逝。灵气越浓、灵雨天收益越高。移动或遇袭打断。</p></div><button class="btn small" id="spMed">'+(RPG.meditate?"起身":"入定")+"</button></div>"+
    closeRow();
@@ -5899,7 +6517,7 @@ function startGame(){
   logAdd("天象【<b>"+worldMod(G).name+"</b>】："+worldMod(G).desc+"（种子"+seedCode(G.seed)+"）","tiandao");
   auditAdd("天道种子"+seedCode(G.seed)+"，天象【"+worldMod(G).name+"】");
   logAdd("序章 · "+esc(o.hook));
-  logAdd("<b>操作：</b>摇杆、WASD 或点地走动；靠近人物、建筑、路牌点「互动」（电脑按 E）。底部「入定」可加速时间涨修为，右侧术法栏打怪，右上小地图看三级地图。先做完序章抉择，再去村里走走。","tiandao");
+  logAdd("<b>操作：</b>摇杆、WASD 或点地走动；靠近人物、建筑、路牌点「互动」（电脑按 E）。底部「入定」可加速时间涨修为，碰到怪物进入回合战斗（也可点右侧「迎战」），右上小地图看三级地图。先做完序章抉择，再去村里走走。","tiandao");
   logAdd("主线【"+esc(G.mainlineName.replace(/^[①-⑭] /,""))+"】命格【"+esc(fateNames(G))+"】专精【"+specById(G.spec).name+"】。寿元"+lifespan(G)+"岁，今年"+Math.floor(G.age)+"岁。","tiandao");
   if(legacyNote)logAdd("<b>"+esc(legacyNote)+"</b>","tiandao");
   checkAchievements();
@@ -6140,8 +6758,9 @@ $("cmdInput").addEventListener("keydown",function(e){if(e.key==="Enter")runComma
     var t=e.target;
     if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
     if(!G||$("game").classList.contains("hidden"))return;
-    if($("modalMask").classList.contains("open"))return;
     var k=e.key.toLowerCase();
+    if(typeof btActive==="function"&&btActive()){if(btKey(k))e.preventDefault();return}
+    if($("modalMask").classList.contains("open"))return;
     if(k>="1"&&k<="4")castSpell(SPELLS[+k-1].id);
     else if(k==="f")toggleMeditate();
     else if(k==="r")toggleFly();
